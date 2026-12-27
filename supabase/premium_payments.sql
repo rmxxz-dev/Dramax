@@ -259,12 +259,15 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (
-    select 1 from public.profiles p
-    where p.id = target_user_id
-      and p.premium_status = 'active'
-      and (p.premium_expires_at is null or p.premium_expires_at > now())
-  );
+  select case
+    when target_user_id = auth.uid() or public.is_platform_owner() then exists (
+      select 1 from public.profiles p
+      where p.id = target_user_id
+        and p.premium_status = 'active'
+        and (p.premium_expires_at is null or p.premium_expires_at > now())
+    )
+    else false
+  end;
 $$;
 revoke all on function public.has_active_premium(uuid) from public;
 grant execute on function public.has_active_premium(uuid) to authenticated;

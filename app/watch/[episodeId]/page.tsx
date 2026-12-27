@@ -1,7 +1,154 @@
 "use client";
-import Link from "next/link";import {useEffect,useRef,useState} from "react";import {useParams} from "next/navigation";import Hls from "hls.js";import {createClient} from "@/lib/supabase/client";
-export default function Watch(){const params=useParams<{episodeId:string}>();const videoRef=useRef<HTMLVideoElement>(null);const hlsRef=useRef<Hls|null>(null);const [episode,setEpisode]=useState<any>(null);const [drama,setDrama]=useState<any>(null);const [error,setError]=useState("");const [userId,setUserId]=useState<string|null>(null);const [levels,setLevels]=useState<{height:number;index:number}[]>([]);const [quality,setQuality]=useState(-1);
-useEffect(()=>{(async()=>{try{const sb=createClient();const {data:{user}}=await sb.auth.getUser();setUserId(user?.id||null);const {data:ep,error:e}=await sb.from("episodes").select("*").eq("id",params.episodeId).single();if(e)throw e;if(ep.is_premium){if(!user)throw new Error("Episode Premium. Silakan masuk.");const {data:p}=await sb.from("profiles").select("premium_status").eq("id",user.id).single();if(p?.premium_status!=="active")throw new Error("Episode ini khusus pelanggan Premium.");}const {data:d}=await sb.from("drama").select("*").eq("id",ep.drama_id).single();setEpisode(ep);setDrama(d);}catch(e){setError(e instanceof Error?e.message:"Episode tidak tersedia.");}})();},[params.episodeId]);
-useEffect(()=>{const video=videoRef.current;const src=episode?.video_hls_url;if(!video||!src)return;let hls:Hls|null=null;if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=src;}else if(Hls.isSupported()){hls=new Hls({enableWorker:true});hlsRef.current=hls;hls.loadSource(src);hls.attachMedia(video);hls.on(Hls.Events.MANIFEST_PARSED,()=>setLevels(hls?.levels.map((x,index)=>({height:x.height,index}))||[]));hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)setError("Video gagal dimuat. Periksa URL HLS dan izin CORS penyedia video.");});}else setError("Browser ini tidak mendukung pemutaran HLS.");return()=>{hls?.destroy();hlsRef.current=null;};},[episode]);
-function changeQuality(value:string){const n=Number(value);setQuality(n);if(hlsRef.current)hlsRef.current.currentLevel=n;}
-return <main className="watch-page"><header><Link href={drama?"/drama/"+drama.id:"/"}>← Kembali</Link><b>DRAMAX</b></header>{error?<div className="watch-error"><p>{error}</p><Link href="/premium">Lihat Premium</Link></div>:episode&&<><div className="video-wrap"><video ref={videoRef} controls playsInline poster={drama?.banner_url||drama?.poster_url||undefined} onTimeUpdate={async(e)=>{if(!userId||!episode)return;const seconds=Math.floor(e.currentTarget.currentTime);if(seconds>0&&seconds%15===0)await createClient().from("watch_history").upsert({user_id:userId,episode_id:episode.id,progress_seconds:seconds,completed:seconds>=(e.currentTarget.duration||Infinity)-5,updated_at:new Date().toISOString()},{onConflict:"user_id,episode_id"});}}/></div>{levels.length>0&&<label className="quality-select">Kualitas video <select value={quality} onChange={e=>changeQuality(e.target.value)}><option value={-1}>Otomatis</option>{levels.map(x=><option key={x.index} value={x.index}>{x.height}p</option>)}</select></label>}<section className="watch-info"><span className="eyebrow">EPISODE {episode.episode_number}</span><h1>{episode.title||"Episode "+episode.episode_number}</h1><p>{drama?.title}</p></section></>}</main>}
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { useParams } from "next/navigation";
+import Hls from "hls.js";
+import { createClient } from "@/lib/supabase/client";
+
+type Episode = { id: string; drama_id: string; episode_number: number; title: string | null; duration_seconds: number | null; is_premium: boolean };
+type Drama = { id: string; title: string; poster_url: string | null; banner_url: string | null };
+
+export default function Watch() {
+  const params = useParams<{ episodeId: string }>();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const hlsRef = useRef<Hls | null>(null);
+  const lastSavedRef = useRef(0);
+  const [episode, setEpisode] = useState<Episode | null>(null);
+  const [drama, setDrama] = useState<Drama | null>(null);
+  const [streamUrl, setStreamUrl] = useState("");
+  const [error, setError] = useState("");
+  const [userId, setUserId] = useState<string | null>(null);
+  const [levels, setLevels] = useState<{ height: number; index: number }[]>([]);
+  const [quality, setQuality] = useState(-1);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const sb = createClient();
+        const { data: { user } } = await sb.auth.getUser();
+        if (cancelled) return;
+        setUserId(user?.id || null);
+
+        const { data: ep, error: episodeError } = await sb
+          .from("episodes")
+          .select("id,drama_id,episode_number,title,duration_seconds,is_premium")
+          .eq("id", params.episodeId)
+          .single();
+        if (episodeError || !ep) throw new Error("Episode tidak ditemukan atau belum dipublikasikan.");
+
+        if (ep.is_premium) {
+          if (!user) throw new Error("Episode Premium. Silakan masuk terlebih dahulu.");
+          const { data: profile, error: profileError } = await sb
+            .from("profiles").select("premium_status").eq("id", user.id).single();
+          if (profileError || profile?.premium_status !== "active") {
+            throw new Error("Episode ini khusus pelanggan Premium.");
+          }
+        }
+
+        const { data: stream, error: streamError } = await sb
+          .from("episode_streams").select("video_hls_url").eq("episode_id", ep.id).single();
+        if (streamError || !stream?.video_hls_url) {
+          throw new Error("Sumber video belum tersedia atau akses streaming tidak diizinkan.");
+        }
+        const { data: d } = await sb
+          .from("drama").select("id,title,poster_url,banner_url").eq("id", ep.drama_id).single();
+        if (cancelled) return;
+        setEpisode(ep as Episode);
+        setDrama(d as Drama | null);
+        setStreamUrl(stream.video_hls_url);
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Episode tidak tersedia.");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [params.episodeId]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !streamUrl) return;
+    let hls: Hls | null = null;
+    if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = streamUrl;
+    } else if (Hls.isSupported()) {
+      hls = new Hls({ enableWorker: true });
+      hlsRef.current = hls;
+      hls.loadSource(streamUrl);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        setLevels(hls?.levels.map((level, index) => ({ height: level.height, index })) || []);
+      });
+      hls.on(Hls.Events.ERROR, (_, data) => {
+        if (data.fatal) setError("Video gagal dimuat. Periksa URL HLS dan izin CORS penyedia video.");
+      });
+    } else {
+      setError("Browser ini tidak mendukung pemutaran HLS.");
+    }
+    return () => {
+      hls?.destroy();
+      hlsRef.current = null;
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [streamUrl]);
+
+  function changeQuality(value: string) {
+    const selected = Number(value);
+    setQuality(selected);
+    if (hlsRef.current) hlsRef.current.currentLevel = selected;
+  }
+
+  async function saveProgress(currentTime: number, duration: number) {
+    if (!userId || !episode || currentTime < 1 || currentTime - lastSavedRef.current < 15) return;
+    lastSavedRef.current = currentTime;
+    const { error: saveError } = await createClient().from("watch_history").upsert({
+      user_id: userId,
+      episode_id: episode.id,
+      progress_seconds: Math.floor(currentTime),
+      completed: Number.isFinite(duration) && duration > 0 && currentTime >= duration - 5,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id,episode_id" });
+    if (saveError) console.error("DRAMAX watch history:", saveError.message);
+  }
+
+  return (
+    <main className="watch-page">
+      <header><Link href={drama ? "/drama/" + drama.id : "/"}>← Kembali</Link><b>DRAMAX</b></header>
+      {error ? (
+        <div className="watch-error"><p>{error}</p><Link href="/premium">Lihat Premium</Link></div>
+      ) : episode && streamUrl ? (
+        <>
+          <div className="video-wrap">
+            <video
+              ref={videoRef}
+              controls
+              playsInline
+              preload="metadata"
+              poster={drama?.banner_url || drama?.poster_url || undefined}
+              onTimeUpdate={(event) => {
+                void saveProgress(event.currentTarget.currentTime, event.currentTarget.duration);
+              }}
+              onEnded={(event) => {
+                void saveProgress(event.currentTarget.duration, event.currentTarget.duration);
+              }}
+            />
+          </div>
+          {levels.length > 0 && (
+            <label className="quality-select">Kualitas video
+              <select value={quality} onChange={(event) => changeQuality(event.target.value)}>
+                <option value={-1}>Otomatis</option>
+                {levels.map(level => <option key={level.index} value={level.index}>{level.height}p</option>)}
+              </select>
+            </label>
+          )}
+          <section className="watch-info">
+            <span className="eyebrow">EPISODE {episode.episode_number}</span>
+            <h1>{episode.title || "Episode " + episode.episode_number}</h1>
+            <p>{drama?.title}</p>
+          </section>
+        </>
+      ) : <div className="watch-error"><p>Memuat episode...</p></div>}
+    </main>
+  );
+}

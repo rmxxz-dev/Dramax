@@ -1,0 +1,16 @@
+"use client";
+import Link from "next/link";
+import {useEffect,useState} from "react";
+import {createClient} from "@/lib/supabase/client";
+type Banner={id:string;title:string;subtitle:string;image_url:string|null;href:string;is_active:boolean;sort_order:number};
+const empty={title:"",subtitle:"",image_url:"",href:"/premium",is_active:false,sort_order:0};
+export default function BannerAdmin(){
+ const [items,setItems]=useState<Banner[]>([]),[form,setForm]=useState(empty),[error,setError]=useState(""),[ready,setReady]=useState(false);
+ async function load(){const {data,error}=await createClient().from("promo_banners").select("*").order("sort_order");if(error)setError(error.message);setItems(data||[]);}
+ useEffect(()=>{(async()=>{const sb=createClient();const {data:{user}}=await sb.auth.getUser();if(!user){location.href="/login";return;}const {data:p}=await sb.from("profiles").select("role").eq("id",user.id).single();if(!p||!["owner","developer","admin"].includes(p.role)){setError("Akses ditolak.");return;}setReady(true);await load();})();},[]);
+ async function save(e:React.FormEvent){e.preventDefault();const {error}=await createClient().from("promo_banners").insert(form);if(error)setError(error.message);else{setForm(empty);await load();}}
+ async function toggle(b:Banner){const {error}=await createClient().from("promo_banners").update({is_active:!b.is_active}).eq("id",b.id);if(error)setError(error.message);else await load();}
+ async function remove(id:string){if(!confirm("Hapus banner ini?"))return;const {error}=await createClient().from("promo_banners").delete().eq("id",id);if(error)setError(error.message);else await load();}
+ if(!ready)return <main className="library-page"><Link href="/admin">← Dashboard</Link><p>{error||"Memeriksa akses..."}</p></main>;
+ return <main className="library-page"><Link href="/admin">← Dashboard</Link><h1>Banner Promosi</h1>{error&&<p className="notice error">{error}</p>}<form className="admin-panel admin-form" onSubmit={save}><h2>Buat banner</h2><input required placeholder="Judul banner" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/><input placeholder="Deskripsi singkat" value={form.subtitle} onChange={e=>setForm({...form,subtitle:e.target.value})}/><input type="url" placeholder="URL gambar (opsional)" value={form.image_url} onChange={e=>setForm({...form,image_url:e.target.value})}/><input placeholder="Tujuan tautan, contoh /premium" value={form.href} onChange={e=>setForm({...form,href:e.target.value})}/><input type="number" placeholder="Urutan" value={form.sort_order} onChange={e=>setForm({...form,sort_order:Number(e.target.value)})}/><label><input type="checkbox" checked={form.is_active} onChange={e=>setForm({...form,is_active:e.target.checked})}/> Aktifkan</label><button className="loginbtn">Simpan banner</button></form>{items.map(b=><article className="admin-panel" key={b.id}><b>{b.title}</b><p>{b.subtitle}</p><small className="muted">{b.href} · Urutan {b.sort_order}</small><div className="flex gap-3 mt-3"><button className="outline-btn" onClick={()=>toggle(b)}>{b.is_active?"Nonaktifkan":"Aktifkan"}</button><button className="danger-btn" onClick={()=>remove(b.id)}>Hapus</button></div></article>)}</main>;
+}

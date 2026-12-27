@@ -272,7 +272,41 @@ $$;
 revoke all on function public.has_active_premium(uuid) from public;
 grant execute on function public.has_active_premium(uuid) to anon, authenticated;
 
+-- Ensure the protected stream table exists even if the latest base schema
+-- was not fully applied in this Supabase project.
+create table if not exists public.episode_streams (
+  episode_id uuid primary key references public.episodes(id) on delete cascade,
+  video_hls_url text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.episode_streams enable row level security;
+
+-- Preserve legacy stream URLs when the old episodes column still exists.
+do $
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'episodes'
+      and column_name = 'video_hls_url'
+  ) then
+    execute $copy$
+      insert into public.episode_streams(episode_id, video_hls_url)
+      select id, video_hls_url from public.episodes
+      where video_hls_url is not null and video_hls_url <> ''
+      on conflict (episode_id) do update
+        set video_hls_url = excluded.video_hls_url
+    $copy$;
+  end if;
+end $;
+
 drop policy if exists "episode_streams_entitled_read" on public.episode_streams;
+drop policy if exists "episode_streams_manager_write" on public.episode_streams;
+create policy "episode_streams_manager_write" on public.episode_streams
+for all to authenticated
+using (public.is_content_manager())
+with check (public.is_content_manager());
+
 create policy "episode_streams_entitled_read" on public.episode_streams
 for select using (
   public.is_content_manager()

@@ -322,3 +322,11 @@ for select using (
 );
 
 -- Customers cannot directly create, alter, or approve orders. RPCs above are the only write path.
+
+
+-- PostgREST table privileges; Premium row access remains restricted by RLS.
+grant usage on schema public to anon, authenticated;
+grant select on public.premium_settings, public.premium_packages to anon, authenticated;
+grant update on public.premium_settings to authenticated;
+grant insert, update, delete on public.premium_packages to authenticated;
+grant select on public.premium_orders to authenticated;

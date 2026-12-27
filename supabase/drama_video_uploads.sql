@@ -27,7 +27,7 @@ as $$
 $$;
 
 revoke all on function public.can_access_episode_video(text) from public;
-grant execute on function public.can_access_episode_video(text) to authenticated;
+grant execute on function public.can_access_episode_video(text) to anon, authenticated;
 
 drop policy if exists "drama videos public read" on storage.objects;
 drop policy if exists "drama videos manager upload" on storage.objects;
@@ -36,7 +36,7 @@ drop policy if exists "drama videos manager delete" on storage.objects;
 drop policy if exists "drama videos entitled read" on storage.objects;
 
 create policy "drama videos entitled read"
-on storage.objects for select to authenticated
+on storage.objects for select to anon, authenticated
 using (
   bucket_id = 'drama-videos'
   and public.can_access_episode_video(name)

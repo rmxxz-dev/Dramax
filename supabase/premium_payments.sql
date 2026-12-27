@@ -298,7 +298,7 @@ begin
         set video_hls_url = excluded.video_hls_url
     $copy$;
   end if;
-end $;
+end $migration$;
 
 drop policy if exists "episode_streams_entitled_read" on public.episode_streams;
 drop policy if exists "episode_streams_manager_write" on public.episode_streams;

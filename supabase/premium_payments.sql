@@ -282,7 +282,7 @@ create table if not exists public.episode_streams (
 alter table public.episode_streams enable row level security;
 
 -- Preserve legacy stream URLs when the old episodes column still exists.
-do $
+do $migration$
 begin
   if exists (
     select 1 from information_schema.columns

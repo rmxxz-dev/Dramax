@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Account = { id:string; email:string|null; display_name:string|null; role:string; premium_status:string; created_at:string };
@@ -17,10 +17,10 @@ export default function AdminPage() {
   const [form,setForm]=useState({title:"",country:"China",synopsis:"",poster_url:"",genre:"Romantis",is_premium:false});
   const [epForm,setEpForm]=useState({drama_id:"",episode_number:"1",title:"",video_hls_url:"",duration_seconds:"",is_premium:false,published:false});
   const [savingUser,setSavingUser]=useState("");
-  const sb=createClient();
+  const sbRef=useRef<ReturnType<typeof createClient>|null>(null);\n  function getClient(){ if(!sbRef.current) sbRef.current=createClient(); return sbRef.current; }
 
-  useEffect(()=>{(async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){location.href="/login";return;}
-    const {data:p,error:e}=await sb.from("profiles").select("role").eq("id",user.id).single();
+  useEffect(()=>{(async()=>{const {data:{user}}=await getClient().auth.getUser();if(!user){location.href="/login";return;}
+    const {data:p,error:e}=await getClient().from("profiles").select("role").eq("id",user.id).single();
     if(e||!p||!["owner","developer","admin"].includes(p.role)){setError("Akses ditolak. Halaman ini khusus pengelola DRAMAX.");return;}
     setIsOwner(["owner","developer"].includes(p.role));setReady(true);await load();
   })();},[]);
@@ -42,19 +42,19 @@ export default function AdminPage() {
     }
   }
 
-  async function addDrama(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setError("");const {error}=await sb.from("drama").insert({title:form.title,country:form.country,synopsis:form.synopsis,poster_url:form.poster_url,genre:form.genre.split(",").map(x=>x.trim()).filter(Boolean),is_premium:form.is_premium});
+  async function addDrama(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const sb=getClient();setError("");const {error}=await sb.from("drama").insert({title:form.title,country:form.country,synopsis:form.synopsis,poster_url:form.poster_url,genre:form.genre.split(",").map(x=>x.trim()).filter(Boolean),is_premium:form.is_premium});
     if(error){setError(error.message);return;}setNotice("Drama berhasil disimpan.");setForm({title:"",country:"China",synopsis:"",poster_url:"",genre:"Romantis",is_premium:false});await load();}
-  async function updateDrama(id:string,status:string){const {error}=await sb.from("drama").update({status}).eq("id",id);if(error)setError(error.message);else{setNotice("Status drama diperbarui.");await load();}}
-  async function deleteDrama(id:string){if(!confirm("Hapus drama dan semua episodenya?"))return;const {error}=await sb.from("drama").delete().eq("id",id);if(error)setError(error.message);else await load();}
-  async function addEpisode(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setError("");const {data:created,error}=await sb.from("episodes").insert({drama_id:epForm.drama_id,episode_number:Number(epForm.episode_number),title:epForm.title,duration_seconds:epForm.duration_seconds?Number(epForm.duration_seconds):null,is_premium:epForm.is_premium,published_at:epForm.published?new Date().toISOString():null}).select("id").single();
+  async function updateDrama(id:string,status:string){const sb=getClient();const {error}=await sb.from("drama").update({status}).eq("id",id);if(error)setError(error.message);else{setNotice("Status drama diperbarui.");await load();}}
+  async function deleteDrama(id:string){const sb=getClient();if(!confirm("Hapus drama dan semua episodenya?"))return;const {error}=await sb.from("drama").delete().eq("id",id);if(error)setError(error.message);else await load();}
+  async function addEpisode(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const sb=getClient();setError("");const {data:created,error}=await sb.from("episodes").insert({drama_id:epForm.drama_id,episode_number:Number(epForm.episode_number),title:epForm.title,duration_seconds:epForm.duration_seconds?Number(epForm.duration_seconds):null,is_premium:epForm.is_premium,published_at:epForm.published?new Date().toISOString():null}).select("id").single();
     if(error||!created){setError(error?.message||"Gagal membuat episode.");return;}
     const {error:streamError}=await sb.from("episode_streams").insert({episode_id:created.id,video_hls_url:epForm.video_hls_url});
     if(streamError){await sb.from("episodes").delete().eq("id",created.id);setError("Sumber video gagal disimpan: "+streamError.message);return;}
     setNotice("Episode berhasil disimpan.");setEpForm({...epForm,episode_number:String(Number(epForm.episode_number)+1),title:"",video_hls_url:"",duration_seconds:""});await load();}
-  async function publishEpisode(id:string,published:boolean){const {error}=await sb.from("episodes").update({published_at:published?new Date().toISOString():null}).eq("id",id);if(error)setError(error.message);else await load();}
-  async function deleteEpisode(id:string){if(!confirm("Hapus episode ini?"))return;const {error}=await sb.from("episodes").delete().eq("id",id);if(error)setError(error.message);else await load();}
-  async function saveAccount(a:Account,role:string,premium_status:string){setSavingUser(a.id);setError("");const {error}=await sb.rpc("owner_update_account",{target_user_id:a.id,target_role:role,target_premium_status:premium_status});setSavingUser("");if(error){setError(error.message);return;}setNotice("Akses akun berhasil diperbarui.");await load();}
-  async function logout(){await sb.auth.signOut();location.href="/";}
+  async function publishEpisode(id:string,published:boolean){const sb=getClient();const {error}=await sb.from("episodes").update({published_at:published?new Date().toISOString():null}).eq("id",id);if(error)setError(error.message);else await load();}
+  async function deleteEpisode(id:string){const sb=getClient();if(!confirm("Hapus episode ini?"))return;const {error}=await sb.from("episodes").delete().eq("id",id);if(error)setError(error.message);else await load();}
+  async function saveAccount(a:Account,role:string,premium_status:string){const sb=getClient();setSavingUser(a.id);setError("");const {error}=await sb.rpc("owner_update_account",{target_user_id:a.id,target_role:role,target_premium_status:premium_status});setSavingUser("");if(error){setError(error.message);return;}setNotice("Akses akun berhasil diperbarui.");await load();}
+  async function logout(){const sb=getClient();await sb.auth.signOut();location.href="/";}
 
   if(!ready)return <main className="admin-shell"><div className="admin-main"><h1>DRAMAX Control Center</h1><p>{error||"Memeriksa akses..."}</p><Link href="/">Kembali ke beranda</Link></div></main>;
   const tabs=[["overview","Ringkasan"],["dramas","Drama"],["episodes","Episode"],["users","Pengguna"],["premium","Premium"],["analytics","Analitik"]];

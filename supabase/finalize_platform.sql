@@ -123,4 +123,97 @@ $$;
 revoke all on function public.owner_analytics_summary() from public;
 grant execute on function public.owner_analytics_summary() to authenticated;
 
+
+-- Required PostgREST privileges; row visibility remains governed by RLS.
+grant usage on schema public to anon, authenticated;
+grant select on public.drama, public.episodes to anon, authenticated;
+grant insert, update, delete on public.drama, public.episodes to authenticated;
+grant select, insert, update, delete on public.favorites, public.watch_history to authenticated;
+grant select, insert, update, delete on public.episode_streams to authenticated;
+grant select on public.profiles to authenticated;
+
+-- Private MP4 bucket: playback is served with short-lived signed URLs.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('drama-videos','drama-videos',false,2147483648,array['video/mp4'])
+on conflict(id) do update set public=false, file_size_limit=2147483648, allowed_mime_types=array['video/mp4'];
+
+create or replace function public.can_access_episode_video(target_object_name text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select public.is_content_manager() or exists (
+    select 1
+    from public.episode_streams es
+    join public.episodes e on e.id=es.episode_id
+    join public.drama d on d.id=e.drama_id
+    where es.video_hls_url=target_object_name
+      and e.published_at is not null
+      and d.status='published'
+      and (not e.is_premium or public.has_active_premium(auth.uid()))
+  );
+$;
+revoke all on function public.can_access_episode_video(text) from public;
+grant execute on function public.can_access_episode_video(text) to anon, authenticated;
+
+drop policy if exists "drama videos public read" on storage.objects;
+drop policy if exists "drama videos manager upload" on storage.objects;
+drop policy if exists "drama videos manager update" on storage.objects;
+drop policy if exists "drama videos manager delete" on storage.objects;
+drop policy if exists "drama videos entitled read" on storage.objects;
+create policy "drama videos entitled read" on storage.objects
+for select to anon, authenticated
+using(bucket_id='drama-videos' and public.can_access_episode_video(name));
+create policy "drama videos manager upload" on storage.objects
+for insert to authenticated
+with check(bucket_id='drama-videos' and public.is_content_manager());
+create policy "drama videos manager update" on storage.objects
+for update to authenticated
+using(bucket_id='drama-videos' and public.is_content_manager())
+with check(bucket_id='drama-videos' and public.is_content_manager());
+create policy "drama videos manager delete" on storage.objects
+for delete to authenticated
+using(bucket_id='drama-videos' and public.is_content_manager());
+
+-- Public poster bucket with manager-only writes.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('drama-posters','drama-posters',true,10485760,array['image/jpeg','image/png','image/webp'])
+on conflict(id) do update set public=true, file_size_limit=10485760, allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+drop policy if exists "drama posters public read" on storage.objects;
+drop policy if exists "drama posters manager upload" on storage.objects;
+drop policy if exists "drama posters manager update" on storage.objects;
+drop policy if exists "drama posters manager delete" on storage.objects;
+create policy "drama posters public read" on storage.objects
+for select to anon, authenticated using(bucket_id='drama-posters');
+create policy "drama posters manager upload" on storage.objects
+for insert to authenticated with check(bucket_id='drama-posters' and public.is_content_manager());
+create policy "drama posters manager update" on storage.objects
+for update to authenticated using(bucket_id='drama-posters' and public.is_content_manager())
+with check(bucket_id='drama-posters' and public.is_content_manager());
+create policy "drama posters manager delete" on storage.objects
+for delete to authenticated using(bucket_id='drama-posters' and public.is_content_manager());
+
+-- Entitled playback metadata: premium access checks include the expiry timestamp.
+drop policy if exists episode_streams_entitled_read on public.episode_streams;
+drop policy if exists episode_streams_manager_write on public.episode_streams;
+create policy episode_streams_manager_write on public.episode_streams
+for all to authenticated
+using(public.is_content_manager())
+with check(public.is_content_manager());
+create policy episode_streams_entitled_read on public.episode_streams
+for select to anon, authenticated
+using(
+  public.is_content_manager()
+  or exists(
+    select 1 from public.episodes e
+    join public.drama d on d.id=e.drama_id
+    where e.id=episode_streams.episode_id
+      and e.published_at is not null
+      and d.status='published'
+      and (not e.is_premium or public.has_active_premium(auth.uid()))
+  )
+);
+
 commit;

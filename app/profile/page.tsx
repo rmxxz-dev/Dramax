@@ -129,8 +129,9 @@ export default function Profile() {
 
   const role = profile?.role ?? "member";
   const premiumStatus = profile?.premium_status ?? "free";
-  const isPremium = premiumStatus === "active" &&
-    (!profile?.premium_expires_at || new Date(profile.premium_expires_at).getTime() > Date.now());
+  const isOwner = role === "owner";
+  const isPremium = isOwner || (premiumStatus === "active" &&
+    (!profile?.premium_expires_at || new Date(profile.premium_expires_at).getTime() > Date.now()));
   const roleLabel = role === "owner" ? "Owner" : role === "developer" ? "Developer" : role === "admin" ? "Admin" : "Member";
 
   return (
@@ -159,14 +160,14 @@ export default function Profile() {
               <span className="profile-eyebrow">AKUN DRAMAX</span>
               <h2>{profile?.display_name || "Pengguna DRAMAX"}</h2>
               <p><Mail size={14}/>{email}</p>
-              <div className="profile-pills"><span><ShieldCheck size={13}/>{roleLabel}</span><span className={isPremium ? "premium-pill active" : "premium-pill"}><Crown size={13}/>{isPremium ? "Premium aktif" : "Paket Free"}</span></div>
+              <div className="profile-pills"><span><ShieldCheck size={13}/>{roleLabel}</span><span className={isPremium ? "premium-pill active" : "premium-pill"}><Crown size={13}/>{isOwner ? "Owner · Premium Lifetime" : isPremium ? "Premium aktif" : "Paket Free"}</span></div>
             </div>
             <button className="profile-edit-btn" onClick={() => { setName(profile?.display_name || ""); setEditOpen(true); }}><Edit3 size={15}/> Edit profil</button>
           </section>
 
           <section className="profile-membership">
             <div className="membership-icon"><Crown size={23}/></div>
-            <div className="membership-copy"><span>KEANGGOTAAN</span><h3>{isPremium ? "DRAMAX Premium" : "Nikmati lebih banyak dengan Premium"}</h3><p>{isPremium && profile?.premium_expires_at ? "Aktif sampai " + new Date(profile.premium_expires_at).toLocaleDateString("id-ID", { dateStyle: "long" }) : "Buka akses drama Premium dan pengalaman menonton lebih lengkap."}</p></div>
+            <div className="membership-copy"><span>KEANGGOTAAN</span><h3>{isOwner ? "Premium Owner Seumur Hidup" : isPremium ? "DRAMAX Premium" : "Nikmati lebih banyak dengan Premium"}</h3><p>{isOwner ? "Semua episode Premium terbuka permanen untuk akun Owner. Tidak perlu pembayaran atau perpanjangan." : isPremium && profile?.premium_expires_at ? "Aktif sampai " + new Date(profile.premium_expires_at).toLocaleDateString("id-ID", { dateStyle: "long" }) : "Buka akses drama Premium dan pengalaman menonton lebih lengkap."}</p></div>
             {!isPremium && <Link href="/premium" className="membership-button">Upgrade <Sparkles size={15}/></Link>}
           </section>
 

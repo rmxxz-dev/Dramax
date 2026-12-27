@@ -77,7 +77,13 @@ export default function Watch() {
     const video = videoRef.current;
     if (!video || !streamUrl) return;
     let hls: Hls | null = null;
-    if (video.canPlayType("application/vnd.apple.mpegurl")) {
+    const isMp4 = (() => {
+      try { return new URL(streamUrl).pathname.toLowerCase().endsWith(".mp4"); }
+      catch { return streamUrl.toLowerCase().split("?")[0].endsWith(".mp4"); }
+    })();
+    if (isMp4) {
+      video.src = streamUrl;
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = streamUrl;
     } else if (Hls.isSupported()) {
       hls = new Hls({ enableWorker: true });

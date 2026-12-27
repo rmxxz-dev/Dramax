@@ -33,8 +33,8 @@ where lower(email) = lower('EMAIL_OWNER_PERTAMA');
 ## Video dan keamanan
 Pemutar membutuhkan URL HLS yang sah, aktif, dan mendukung CORS. URL playback disimpan terpisah di `episode_streams`; jangan kembalikan kolom URL stream ke tabel `episodes` atau hapus kebijakan RLS tabel stream. Hanya unggah konten yang dimiliki atau memiliki izin distribusi. Konten contoh bukan video berlisensi untuk publikasi.
 
-## Pembayaran Premium
-Halaman Premium dan pengelolaan status Premium tersedia, tetapi pembayaran otomatis belum diaktifkan. Aktivasi melalui dashboard adalah pemberian akses manual oleh Owner, bukan bukti pembayaran. Integrasi otomatis memerlukan akun payment gateway, kredensial server privat, URL webhook, dan pengujian transaksi sandbox sebelum transaksi nyata. Jangan pernah mengaktifkan Premium berdasarkan callback browser.
+## Pembayaran Premium (QRIS manual)
+Jalankan `supabase/premium_payments.sql` satu kali melalui Supabase SQL Editor setelah `supabase/schema.sql` terbaru sudah diterapkan. Migrasi ini membuat paket Premium, transaksi, bucket QRIS dan bukti pembayaran, kebijakan RLS, serta RPC verifikasi Owner. Owner kemudian mengunggah QRIS dan mengatur paket dari `/admin/premium`. Customer memilih paket, membayar, mengunggah bukti, dan melihat status serta bukti aktivasi di `/payment/[id]` dan `/purchases`. Pembayaran QRIS statis tetap diverifikasi manual oleh Owner; Premium baru aktif setelah RPC persetujuan berhasil. Masa akses dihitung dari durasi paket dan diperpanjang dari sisa masa aktif yang masih berjalan. Kebijakan pemutaran memeriksa tanggal kedaluwarsa sehingga akses terkunci setelah masa Premium habis. Jangan pernah mengaktifkan Premium berdasarkan callback browser.
 
 ## Sebelum peluncuran publik
 Sediakan metadata/poster/video/subtitle berlisensi, konfigurasi Google OAuth, kebijakan privasi dan syarat layanan, payment gateway, serta lakukan pengujian end-to-end. Jangan pernah commit secret, password, database URL privat, atau service-role key.

@@ -82,7 +82,7 @@ export default function AdminPage() {
   async function logout(){const sb=getClient();await sb.auth.signOut();location.href="/";}
 
   if(!ready)return <main className="admin-shell"><div className="admin-main"><h1>DRAMAX Control Center</h1><p>{error||"Memeriksa akses..."}</p><Link href="/">Kembali ke beranda</Link></div></main>;
-  const tabs=[["overview","Ringkasan"],["dramas","Drama"],["episodes","Episode"],["users","Pengguna"],["premium","Premium"],["analytics","Analitik"]];
+  const tabs=[["overview","Ringkasan"],["dramas","Drama"],["episodes","Episode"],["users","Pengguna"],["premium","Premium"],["analytics","Analitik"]].filter(([key])=>!["users","analytics"].includes(key)||isOwner);
   return <main className="admin-shell">
     <aside className="admin-sidebar"><Link href="/" className="auth-logo">DRA<span>MAX</span></Link><small>CONTROL CENTER</small>
       {tabs.map(([key,label])=><button key={key} className={tab===key?"selected":""} onClick={()=>{setTab(key);setError("");setNotice("");}}>{label}</button>)}

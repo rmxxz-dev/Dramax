@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, Play, ChevronRight, Sparkles, Flame, Crown, Home, Compass, Heart, History, UserRound } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 type Drama = { id:number; title:string; country:string; genre:string; episodes:number; rating:string; label?:string; image:string };
 const dramas: Drama[] = [
@@ -24,8 +25,10 @@ function Poster({ drama }: { drama: Drama }) {
 }
 export default function HomePage() {
  const [category,setCategory] = useState("Semua");
+ const [catalog,setCatalog] = useState<Drama[]>(dramas);
+ useEffect(()=>{try{const sb=createClient();sb.from("drama").select("id,title,country,genre,poster_url,status").eq("status","published").order("created_at",{ascending:false}).then(({data})=>{if(data&&data.length)setCatalog(data.map((d:any)=>({id:d.id,title:d.title,country:d.country,genre:Array.isArray(d.genre)?d.genre[0]||"Drama":"Drama",episodes:0,rating:"—",image:d.poster_url||""})));});}catch{ /* Supabase is configured during deployment. */ }},[]);
  const [query,setQuery] = useState("");
- const filtered = useMemo(()=>dramas.filter(d=>(category==="Semua"||d.country===category||d.genre===category)&&d.title.toLowerCase().includes(query.toLowerCase())),[category,query]);
+ const filtered = useMemo(()=>catalog.filter(d=>(category==="Semua"||d.country===category||d.genre===category)&&d.title.toLowerCase().includes(query.toLowerCase())),[catalog,category,query]);
  return <main className="shell">
   <header className="topbar"><Link href="/" className="brand" style={{color:"white",textDecoration:"none"}}>DRA<span>MAX</span></Link><nav className="navlinks"><Link className="active" href="/">Beranda</Link><a href="#kategori">Kategori</a><a href="#populer">Populer</a><Link href="/favorites">Favorit</Link><Link href="/history">Riwayat</Link></nav><div className="grow"/><label className="searchbox"><Search size={15} color="#a9a1b5"/><input aria-label="Cari drama" placeholder="Cari drama..." value={query} onChange={e=>setQuery(e.target.value)}/></label><Link href="/login"><button className="loginbtn">Masuk</button></Link></header>
   <section className="hero"><div className="hero-content"><div className="eyebrow"><Sparkles size={12} style={{display:"inline",verticalAlign:"middle"}}/> DRAMA PILIHAN MINGGU INI</div><h1>Cerita hebat,<br/><span style={{color:"#c27cff"}}>rasa tanpa batas.</span></h1><p>Masuk ke dunia drama pendek dari berbagai negara. Kisah penuh kejutan, romansa, dan emosi yang siap menemani waktumu.</p><div className="tags"><span className="tag">Drama Asia</span><span className="tag">Subtitle Indonesia</span><span className="tag">Episode singkat</span></div><Link className="primary" href="#populer"><Play size={15} fill="currentColor"/> Jelajahi Drama</Link></div></section>

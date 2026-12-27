@@ -85,3 +85,7 @@
 .admin-side-link{display:block;padding:12px 14px;color:#c8bed3;text-decoration:none;border-radius:9px;font-size:12px}
 .admin-side-link:hover{background:#211a2b;color:#fff}
 @media(max-width:620px){.promo-banner-card{align-items:flex-start;flex-direction:column}.promo-banner-cta{white-space:normal}}
+
+.detail-community-links{display:flex;flex-wrap:wrap;gap:10px;margin:20px clamp(18px,5vw,76px);padding:0}
+.detail-community-links a{display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border:1px solid rgba(192,132,252,.25);border-radius:10px;background:#171320;color:#e5d8f3;text-decoration:none;font-size:12px;font-weight:700}
+.detail-community-links a:hover{border-color:#a855f7;background:#21182c}

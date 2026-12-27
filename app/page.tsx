@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Search, Play, ChevronRight, Sparkles, Flame, Crown, Home, Compass, Heart, History, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
+type PromoBanner = { id:string; title:string; subtitle:string; image_url:string|null; href:string; };
+
 type Drama = {
   id: string;
   title: string;
@@ -33,6 +35,7 @@ function Poster({ drama }: { drama: Drama }) {
 export default function HomePage() {
   const [category, setCategory] = useState("Semua");
   const [catalog, setCatalog] = useState<Drama[]>([]);
+  const [banners, setBanners] = useState<PromoBanner[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
   const [signedIn, setSignedIn] = useState(false);
@@ -48,6 +51,8 @@ export default function HomePage() {
     const { data: authListener } = sb.auth.onAuthStateChange((_event, session) => {
       if (active) setSignedIn(Boolean(session));
     });
+
+    sb.from("promo_banners").select("id,title,subtitle,image_url,href").eq("is_active",true).order("sort_order").then(({data})=>{if(active)setBanners((data||[]) as PromoBanner[]);});
 
     sb.from("drama")
       .select("id,title,country,genre,poster_url,episodes(count)")
@@ -110,6 +115,8 @@ export default function HomePage() {
           <Link className="primary" href="#populer"><Play size={15} fill="currentColor" /> Jelajahi Drama</Link>
         </div>
       </section>
+
+      {banners.length>0&&<section className="promo-banner-list">{banners.map(b=><Link key={b.id} href={b.href||"/premium"} className="promo-banner-card" style={b.image_url?{backgroundImage:`linear-gradient(90deg,rgba(9,8,15,.94),rgba(9,8,15,.45)),url("${b.image_url}")`}:{}}><div><span className="eyebrow">PROMO DRAMAX</span><h2>{b.title}</h2>{b.subtitle&&<p>{b.subtitle}</p>}</div><span className="promo-banner-cta">Lihat selengkapnya →</span></Link>)}</section>}
 
       <section className="section" id="kategori">
         <div className="section-head">

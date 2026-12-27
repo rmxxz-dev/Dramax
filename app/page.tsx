@@ -135,7 +135,7 @@ export default function HomePage() {
         <Link className="primary" href="/premium">Lihat Premium <ChevronRight size={14} /></Link>
       </section>
 
-      <footer className="footer"><div><b style={{ color: "#c27cff" }}>DRAMAX</b> · Cerita yang bikin ketagihan.</div><div>© 2026 DRAMAX. Seluruh hak cipta dilindungi.</div></footer>
+      <footer className="footer"><div><b style={{ color: "#c27cff" }}>DRAMAX</b> · Cerita yang bikin ketagihan.</div><div className="flex flex-wrap items-center justify-center gap-4"><Link href="/privacy">Kebijakan Privasi</Link><Link href="/terms">Syarat & Ketentuan</Link><span>© 2026 DRAMAX</span></div></footer>
       <nav className="mobile-nav">
         <Link className="active" href="/"><Home /><span>Beranda</span></Link>
         <a href="#kategori"><Compass /><span>Kategori</span></a>

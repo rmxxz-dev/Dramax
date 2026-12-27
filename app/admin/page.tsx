@@ -17,7 +17,8 @@ export default function AdminPage() {
   const [form,setForm]=useState({title:"",country:"China",synopsis:"",poster_url:"",genre:"Romantis",is_premium:false});
   const [epForm,setEpForm]=useState({drama_id:"",episode_number:"1",title:"",video_hls_url:"",duration_seconds:"",is_premium:false,published:false});
   const [savingUser,setSavingUser]=useState("");
-  const sbRef=useRef<ReturnType<typeof createClient>|null>(null);\n  function getClient(){ if(!sbRef.current) sbRef.current=createClient(); return sbRef.current; }
+  const sbRef=useRef<ReturnType<typeof createClient>|null>(null);
+  function getClient(){ if(!sbRef.current) sbRef.current=createClient(); return sbRef.current; }
 
   useEffect(()=>{(async()=>{const {data:{user}}=await getClient().auth.getUser();if(!user){location.href="/login";return;}
     const {data:p,error:e}=await getClient().from("profiles").select("role").eq("id",user.id).single();
@@ -26,6 +27,7 @@ export default function AdminPage() {
   })();},[]);
 
   async function load(){
+    const sb=getClient();
     setError("");
     const [d,e,u,p]=await Promise.all([
       sb.from("drama").select("id,title,country,status").order("created_at",{ascending:false}),

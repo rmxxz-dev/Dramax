@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import Hls from "hls.js";
 import { createClient } from "@/lib/supabase/client";
 
-type Episode = { id: string; drama_id: string; episode_number: number; title: string | null; duration_seconds: number | null; is_premium: boolean };
+type Episode = { id: string; drama_id: string; episode_number: number; duration_seconds: number | null; is_premium: boolean };
 type Drama = { id: string; title: string; poster_url: string | null; banner_url: string | null };
 
 export default function Watch() {
@@ -34,7 +34,7 @@ export default function Watch() {
 
         const { data: ep, error: episodeError } = await sb
           .from("episodes")
-          .select("id,drama_id,episode_number,title,duration_seconds,is_premium")
+          .select("id,drama_id,episode_number,duration_seconds,is_premium")
           .eq("id", params.episodeId)
           .single();
         if (episodeError || !ep) throw new Error("Episode tidak ditemukan atau belum dipublikasikan.");
@@ -182,7 +182,7 @@ export default function Watch() {
           )}
           <section className="watch-info">
             <span className="eyebrow">EPISODE {episode.episode_number}</span>
-            <h1>{episode.title || "Episode " + episode.episode_number}</h1>
+            <h1>{"Episode " + episode.episode_number}</h1>
             <p>{drama?.title}</p>
           </section>
         </>

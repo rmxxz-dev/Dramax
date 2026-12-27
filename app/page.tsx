@@ -1,10 +1,10 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, Play, ChevronRight, Sparkles, Flame, Crown, Home, Compass, Heart, History, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
-type Drama = { id:number; title:string; country:string; genre:string; episodes:number; rating:string; label?:string; image:string };
+type Drama = { id:string|number; title:string; country:string; genre:string; episodes:number; rating:string; label?:string; image:string };
 const dramas: Drama[] = [
  {id:1,title:"Cinta di Balik Kontrak",country:"China",genre:"Romantis",episodes:68,rating:"9.8",label:"POPULER",image:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=700&q=85"},
  {id:2,title:"Takdir Sang Pewaris",country:"China",genre:"Drama",episodes:72,rating:"9.7",label:"BARU",image:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85"},

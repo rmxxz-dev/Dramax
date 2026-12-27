@@ -74,3 +74,52 @@ for select using (
 create policy "episode_streams_manager_write" on public.episode_streams
 for all using(public.is_content_manager())
 with check(public.is_content_manager());
+
+
+-- Account directory and secure owner-managed access controls.
+alter table public.profiles add column if not exists email text;
+update public.profiles p set email=u.email
+from auth.users u where u.id=p.id and (p.email is null or p.email<>u.email);
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path=public as $$
+begin
+  insert into public.profiles(id,email,display_name,avatar_url)
+  values(new.id,new.email,
+    coalesce(new.raw_user_meta_data->>'full_name',new.raw_user_meta_data->>'name'),
+    new.raw_user_meta_data->>'avatar_url')
+  on conflict(id) do update set email=excluded.email;
+  return new;
+end; $$;
+
+create or replace function public.owner_update_account(
+  target_user_id uuid,
+  target_role text,
+  target_premium_status text
+) returns void
+language plpgsql security definer set search_path=public as $$
+declare current_role text;
+begin
+  if not public.is_platform_owner() then
+    raise exception 'Hanya Owner yang dapat mengubah akses akun.';
+  end if;
+  if target_role not in ('member','admin','owner','developer') then
+    raise exception 'Role tidak valid.';
+  end if;
+  if target_premium_status not in ('free','active','expired') then
+    raise exception 'Status Premium tidak valid.';
+  end if;
+  if target_user_id=auth.uid() and target_role not in ('owner','developer') then
+    raise exception 'Owner tidak dapat menurunkan akses akunnya sendiri.';
+  end if;
+  select role into current_role from public.profiles where id=target_user_id for update;
+  if current_role is null then raise exception 'Akun tidak ditemukan.'; end if;
+  if current_role='owner' and target_role<>'owner' then
+    raise exception 'Akun Owner setara tidak dapat diturunkan melalui dashboard.';
+  end if;
+  update public.profiles
+  set role=target_role,premium_status=target_premium_status,updated_at=now()
+  where id=target_user_id;
+end; $$;
+revoke all on function public.owner_update_account(uuid,text,text) from public;
+grant execute on function public.owner_update_account(uuid,text,text) to authenticated;

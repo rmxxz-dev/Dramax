@@ -13,6 +13,7 @@ export default function Watch() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const lastSavedRef = useRef(0);
+  const viewRecordedRef = useRef(false);
   const [episode, setEpisode] = useState<Episode | null>(null);
   const [drama, setDrama] = useState<Drama | null>(null);
   const [streamUrl, setStreamUrl] = useState("");
@@ -25,6 +26,7 @@ export default function Watch() {
     let cancelled = false;
     (async () => {
       try {
+        viewRecordedRef.current = false;
         const sb = createClient();
         const { data: { user } } = await sb.auth.getUser();
         if (cancelled) return;
@@ -149,6 +151,17 @@ export default function Watch() {
               ref={videoRef}
               controls
               playsInline
+              onPlay={() => {
+                if (!viewRecordedRef.current && episode) {
+                  viewRecordedRef.current = true;
+                  void createClient().rpc("record_episode_view", {
+                    target_episode_id: episode.id,
+                    target_view_key: crypto.randomUUID(),
+                  }).then(({ error: viewError }) => {
+                    if (viewError) console.error("DRAMAX view analytics:", viewError.message);
+                  });
+                }
+              }}
               preload="metadata"
               poster={drama?.banner_url || drama?.poster_url || undefined}
               onTimeUpdate={(event) => {

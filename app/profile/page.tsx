@@ -36,7 +36,6 @@ export default function Profile() {
         setEmail(user.email ?? "");
         setLoading(false);
 
-        // Do not block the profile page if the optional expiry-sync RPC fails.
         void supabase.rpc("sync_my_premium_expiry");
 
         const { data: profileData, error: profileError } = await supabase
@@ -48,13 +47,22 @@ export default function Profile() {
         if (!active) return;
 
         if (profileError) {
-          setError("Sebagian informasi profil belum bisa dimuat.");
+          console.error("DRAMAX profile query failed:", profileError);
+          setError(
+            `Gagal memuat data profil (${profileError.code || "tanpa kode"}): ${profileError.message}`
+          );
         } else {
           setProfile(profileData);
+          if (!profileData) {
+            setError("Data profil akun belum ditemukan di database.");
+          }
         }
-      } catch {
+      } catch (cause) {
         if (active) {
-          setError("Terjadi kendala saat memuat informasi akun.");
+          const message =
+            cause instanceof Error ? cause.message : "Kesalahan tidak diketahui";
+          console.error("DRAMAX profile loading failed:", cause);
+          setError(`Terjadi kendala saat memuat akun: ${message}`);
           setLoading(false);
         }
       }

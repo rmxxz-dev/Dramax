@@ -36,5 +36,14 @@ Pemutar membutuhkan URL HLS yang sah, aktif, dan mendukung CORS. URL playback di
 ## Pembayaran Premium (QRIS manual)
 Jalankan `supabase/premium_payments.sql` satu kali melalui Supabase SQL Editor setelah `supabase/schema.sql` terbaru sudah diterapkan. Migrasi ini membuat paket Premium, transaksi, bucket QRIS dan bukti pembayaran, kebijakan RLS, serta RPC verifikasi Owner. Owner kemudian mengunggah QRIS dan mengatur paket dari `/admin/premium`. Customer memilih paket, membayar, mengunggah bukti, dan melihat status serta bukti aktivasi di `/payment/[id]` dan `/purchases`. Pembayaran QRIS statis tetap diverifikasi manual oleh Owner; Premium baru aktif setelah RPC persetujuan berhasil. Masa akses dihitung dari durasi paket dan diperpanjang dari sisa masa aktif yang masih berjalan. Kebijakan pemutaran memeriksa tanggal kedaluwarsa sehingga akses terkunci setelah masa Premium habis. Jangan pernah mengaktifkan Premium berdasarkan callback browser.
 
-## Sebelum peluncuran publik
-Sediakan metadata/poster/video/subtitle berlisensi, konfigurasi Google OAuth, kebijakan privasi dan syarat layanan, payment gateway, serta lakukan pengujian end-to-end. Jangan pernah commit secret, password, database URL privat, atau service-role key.
+## SEO dan informasi pengguna
+Aplikasi menyediakan metadata Open Graph, `sitemap.xml`, `robots.txt`, serta halaman `/privacy` dan `/terms`. Halaman legal saat ini adalah draf awal. Sebelum peluncuran publik, pemilik layanan wajib meninjau isi, menambahkan identitas dan kontak resmi pengelola, serta memastikan kebijakan sesuai praktik pemrosesan data dan ketentuan hukum yang berlaku.
+
+## Checklist sebelum peluncuran
+- Jalankan `supabase/fix_streaming_permissions.sql` jika project lama masih menampilkan `permission denied for table drama` atau `episodes`.
+- Pastikan kedua akun Owner sudah terdaftar dan role-nya `owner`.
+- Atur URL callback dan provider Google OAuth di Supabase bila tombol Google ingin digunakan.
+- Upload QRIS dan buat paket melalui `/admin/premium`; pembayaran QRIS statis diverifikasi manual.
+- Tambahkan metadata, poster, subtitle, dan video HLS yang memiliki izin distribusi.
+- Uji alur register, login, reset password, akses Owner, favorit, riwayat, Premium, masa kedaluwarsa, dan pemutaran video pada ponsel.
+- Jangan pernah commit secret, password, database URL privat, atau service-role key.

@@ -39,10 +39,19 @@ export default function Watch() {
 
         if (ep.is_premium) {
           if (!user) throw new Error("Episode Premium. Silakan masuk terlebih dahulu.");
+          // Sync expiry on the server before checking the customer's entitlement.
+          const { error: syncError } = await sb.rpc("sync_my_premium_expiry");
+          if (syncError) throw new Error("Status Premium belum dapat diverifikasi. Coba muat ulang.");
           const { data: profile, error: profileError } = await sb
-            .from("profiles").select("premium_status").eq("id", user.id).single();
-          if (profileError || profile?.premium_status !== "active") {
-            throw new Error("Episode ini khusus pelanggan Premium.");
+            .from("profiles")
+            .select("premium_status,premium_expires_at")
+            .eq("id", user.id)
+            .single();
+          const expiry = profile?.premium_expires_at ? new Date(profile.premium_expires_at).getTime() : null;
+          const stillActive = profile?.premium_status === "active" &&
+            (expiry === null || (Number.isFinite(expiry) && expiry > Date.now()));
+          if (profileError || !stillActive) {
+            throw new Error("Episode ini khusus pelanggan Premium yang masih aktif.");
           }
         }
 

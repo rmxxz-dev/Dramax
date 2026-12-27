@@ -60,12 +60,22 @@ export default function Watch() {
         if (streamError || !stream?.video_hls_url) {
           throw new Error("Sumber video belum tersedia atau akses streaming tidak diizinkan.");
         }
+        let playbackUrl = stream.video_hls_url;
+        if (!/^https?:\\/\\//i.test(playbackUrl)) {
+          const { data: signed, error: signedError } = await sb.storage
+            .from("drama-videos")
+            .createSignedUrl(playbackUrl, 4 * 60 * 60);
+          if (signedError || !signed?.signedUrl) {
+            throw new Error("Akses file video gagal dibuat. Periksa izin penyimpanan.");
+          }
+          playbackUrl = signed.signedUrl;
+        }
         const { data: d } = await sb
           .from("drama").select("id,title,poster_url,banner_url").eq("id", ep.drama_id).single();
         if (cancelled) return;
         setEpisode(ep as Episode);
         setDrama(d as Drama | null);
-        setStreamUrl(stream.video_hls_url);
+        setStreamUrl(playbackUrl);
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : "Episode tidak tersedia.");
       }

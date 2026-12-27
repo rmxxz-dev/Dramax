@@ -71,3 +71,17 @@
 .premium-package strong {
   letter-spacing: -.4px;
 }
+
+/* Payment contacts and homepage promotion banners */
+.payment-owner-contact{margin:22px 0;padding:18px;border:1px solid rgba(192,132,252,.25);border-radius:14px;background:rgba(120,70,160,.08)}
+.payment-owner-contact h2{font-size:16px;margin:0 0 8px}
+.owner-contact-list{display:grid;grid-template-columns:1fr;gap:9px;margin-top:14px}
+.owner-contact-list a{text-align:center;text-decoration:none;display:block;padding:12px;border-radius:10px}
+.promo-banner-list{width:min(1100px,calc(100% - 36px));margin:24px auto;display:grid;gap:12px}
+.promo-banner-card{min-height:155px;padding:24px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;border:1px solid rgba(192,132,252,.25);border-radius:18px;background-color:#171020;background-size:cover;background-position:center;text-decoration:none;color:#fff}
+.promo-banner-card h2{font-size:clamp(20px,3vw,30px);margin:8px 0}
+.promo-banner-card p{margin:0;color:#d2c8dc;font-size:13px}
+.promo-banner-cta{white-space:nowrap;color:#d7a9ff;font-size:12px;font-weight:800}
+.admin-side-link{display:block;padding:12px 14px;color:#c8bed3;text-decoration:none;border-radius:9px;font-size:12px}
+.admin-side-link:hover{background:#211a2b;color:#fff}
+@media(max-width:620px){.promo-banner-card{align-items:flex-start;flex-direction:column}.promo-banner-cta{white-space:normal}}

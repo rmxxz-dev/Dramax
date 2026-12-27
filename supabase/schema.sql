@@ -1,106 +1,30 @@
--- DRAMAX initial schema. Run in Supabase SQL Editor after creating a project.
+-- DRAMAX secure schema. Run in Supabase SQL Editor.
 create extension if not exists pgcrypto;
-
-create table if not exists public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  display_name text,
-  avatar_url text,
-  role text not null default 'member' check (role in ('member','admin','owner','developer')),
-  premium_status text not null default 'free' check (premium_status in ('free','active','expired')),
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create table if not exists public.drama (
-  id uuid primary key default gen_random_uuid(),
-  title text not null,
-  synopsis text,
-  country text not null default 'China',
-  genre text[] not null default '{}',
-  poster_url text,
-  banner_url text,
-  status text not null default 'draft' check (status in ('draft','published','archived')),
-  is_premium boolean not null default false,
-  created_by uuid references public.profiles(id),
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-create table if not exists public.episodes (
-  id uuid primary key default gen_random_uuid(),
-  drama_id uuid not null references public.drama(id) on delete cascade,
-  episode_number integer not null check (episode_number > 0),
-  title text,
-  video_hls_url text,
-  duration_seconds integer,
-  is_premium boolean not null default false,
-  published_at timestamptz,
-  created_at timestamptz not null default now(),
-  unique(drama_id, episode_number)
-);
-
-create table if not exists public.favorites (
-  user_id uuid not null references public.profiles(id) on delete cascade,
-  drama_id uuid not null references public.drama(id) on delete cascade,
-  created_at timestamptz not null default now(),
-  primary key(user_id, drama_id)
-);
-
-create table if not exists public.watch_history (
-  user_id uuid not null references public.profiles(id) on delete cascade,
-  episode_id uuid not null references public.episodes(id) on delete cascade,
-  progress_seconds integer not null default 0,
-  completed boolean not null default false,
-  updated_at timestamptz not null default now(),
-  primary key(user_id, episode_id)
-);
-
-alter table public.profiles enable row level security;
-alter table public.drama enable row level security;
-alter table public.episodes enable row level security;
-alter table public.favorites enable row level security;
-alter table public.watch_history enable row level security;
-
-create or replace function public.is_platform_owner()
-returns boolean language sql stable security definer set search_path = public
-as $$ select exists(select 1 from public.profiles where id = auth.uid() and role in ('owner','developer')) $$;
-
-create policy "profiles read self or platform owners" on public.profiles
-for select using (id = auth.uid() or public.is_platform_owner());
-create policy "profiles update own basic fields" on public.profiles
-for update using (id = auth.uid()) with check (id = auth.uid());
-create policy "platform owners manage profiles" on public.profiles
-for all using (public.is_platform_owner()) with check (public.is_platform_owner());
-
-create policy "published drama readable" on public.drama
-for select using (status = 'published' or public.is_platform_owner());
-create policy "platform owners manage drama" on public.drama
-for all using (public.is_platform_owner()) with check (public.is_platform_owner());
-create policy "published episodes readable" on public.episodes
-for select using (published_at is not null or public.is_platform_owner());
-create policy "platform owners manage episodes" on public.episodes
-for all using (public.is_platform_owner()) with check (public.is_platform_owner());
-
-create policy "users manage own favorites" on public.favorites
-for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "users manage own watch history" on public.watch_history
-for all using (user_id = auth.uid()) with check (user_id = auth.uid());
-
-create or replace function public.handle_new_user()
-returns trigger language plpgsql security definer set search_path = public
-as $$
-begin
-  insert into public.profiles(id, display_name, avatar_url)
-  values(new.id, coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name'), new.raw_user_meta_data->>'avatar_url')
-  on conflict (id) do nothing;
-  return new;
-end;
-$$;
-
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created after insert on auth.users
-for each row execute procedure public.handle_new_user();
-
--- IMPORTANT: assign the two initial owner accounts manually after both users register.
--- Replace the UUIDs with the two trusted auth.users IDs; never allow public role self-escalation.
--- update public.profiles set role = 'owner' where id in ('YOUR_USER_UUID','FRIEND_USER_UUID');
+create table if not exists public.profiles(id uuid primary key references auth.users(id) on delete cascade,display_name text,avatar_url text,role text not null default 'member' check(role in ('member','admin','owner','developer')),premium_status text not null default 'free' check(premium_status in ('free','active','expired')),created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table if not exists public.drama(id uuid primary key default gen_random_uuid(),title text not null,synopsis text,country text not null default 'China',genre text[] not null default '{}',poster_url text,banner_url text,status text not null default 'draft' check(status in ('draft','published','archived')),is_premium boolean not null default false,created_by uuid references public.profiles(id),created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table if not exists public.episodes(id uuid primary key default gen_random_uuid(),drama_id uuid not null references public.drama(id) on delete cascade,episode_number integer not null check(episode_number>0),title text,video_hls_url text,duration_seconds integer,is_premium boolean not null default false,published_at timestamptz,created_at timestamptz not null default now(),unique(drama_id,episode_number));
+create table if not exists public.favorites(user_id uuid not null references public.profiles(id) on delete cascade,drama_id uuid not null references public.drama(id) on delete cascade,created_at timestamptz not null default now(),primary key(user_id,drama_id));
+create table if not exists public.watch_history(user_id uuid not null references public.profiles(id) on delete cascade,episode_id uuid not null references public.episodes(id) on delete cascade,progress_seconds integer not null default 0 check(progress_seconds>=0),completed boolean not null default false,updated_at timestamptz not null default now(),primary key(user_id,episode_id));
+create index if not exists drama_status_idx on public.drama(status);
+create index if not exists episodes_drama_idx on public.episodes(drama_id,episode_number);
+create index if not exists watch_history_user_idx on public.watch_history(user_id,updated_at desc);
+alter table public.profiles enable row level security;alter table public.drama enable row level security;alter table public.episodes enable row level security;alter table public.favorites enable row level security;alter table public.watch_history enable row level security;
+create or replace function public.is_platform_owner() returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from public.profiles where id=auth.uid() and role in ('owner','developer')) $$;
+create or replace function public.is_content_manager() returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from public.profiles where id=auth.uid() and role in ('owner','developer','admin')) $$;
+drop policy if exists "profiles read self or platform owners" on public.profiles;drop policy if exists "profiles update own basic fields" on public.profiles;drop policy if exists "platform owners manage profiles" on public.profiles;drop policy if exists "published drama readable" on public.drama;drop policy if exists "platform owners manage drama" on public.drama;drop policy if exists "published episodes readable" on public.episodes;drop policy if exists "platform owners manage episodes" on public.episodes;drop policy if exists "users manage own favorites" on public.favorites;drop policy if exists "users manage own watch history" on public.watch_history;
+drop policy if exists "profiles_select_self_or_owner" on public.profiles;drop policy if exists "profiles_owner_all" on public.profiles;drop policy if exists "drama_read_published" on public.drama;drop policy if exists "drama_admin_all" on public.drama;drop policy if exists "episodes_read_published" on public.episodes;drop policy if exists "episodes_admin_all" on public.episodes;drop policy if exists "favorites_self_all" on public.favorites;drop policy if exists "history_self_all" on public.watch_history;
+create policy "profiles_select_self_or_owner" on public.profiles for select using(id=auth.uid() or public.is_platform_owner());
+create policy "profiles_owner_all" on public.profiles for all using(public.is_platform_owner()) with check(public.is_platform_owner());
+create policy "drama_read_published" on public.drama for select using(status='published' or public.is_content_manager());
+create policy "drama_admin_all" on public.drama for all using(public.is_content_manager()) with check(public.is_content_manager());
+create policy "episodes_read_published" on public.episodes for select using(published_at is not null or public.is_content_manager());
+create policy "episodes_admin_all" on public.episodes for all using(public.is_content_manager()) with check(public.is_content_manager());
+create policy "favorites_self_all" on public.favorites for all using(user_id=auth.uid()) with check(user_id=auth.uid());
+create policy "history_self_all" on public.watch_history for all using(user_id=auth.uid()) with check(user_id=auth.uid());
+create or replace function public.update_my_profile(p_display_name text,p_avatar_url text default null) returns void language plpgsql security definer set search_path=public as $$ begin update public.profiles set display_name=left(p_display_name,80),avatar_url=p_avatar_url,updated_at=now() where id=auth.uid(); end; $$;
+revoke all on function public.update_my_profile(text,text) from public;grant execute on function public.update_my_profile(text,text) to authenticated;
+create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public as $$ begin insert into public.profiles(id,display_name,avatar_url) values(new.id,coalesce(new.raw_user_meta_data->>'full_name',new.raw_user_meta_data->>'name'),new.raw_user_meta_data->>'avatar_url') on conflict(id) do nothing;return new;end; $$;
+drop trigger if exists on_auth_user_created on auth.users;create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
+-- After both trusted accounts register and verify, use their auth.users UUIDs:
+-- update public.profiles set role='owner' where id in ('FIRST_OWNER_UUID','SECOND_OWNER_UUID');
+-- Never expose the service-role key or let public signup select a privileged role.

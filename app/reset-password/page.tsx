@@ -1,5 +1,0 @@
-"use client";
-import {useState} from "react";import Link from "next/link";import {createClient} from "@/lib/supabase/client";
-export default function ResetPasswordPage(){const [password,setPassword]=useState("");const [message,setMessage]=useState("");const [error,setError]=useState("");
-async function submit(e:React.FormEvent){e.preventDefault();setError("");try{const {error}=await createClient().auth.updateUser({password});if(error)throw error;setMessage("Password berhasil diperbarui. Silakan masuk kembali.");}catch(e){setError(e instanceof Error?e.message:"Tautan tidak valid atau kedaluwarsa.");}}
-return <main className="simple-page"><form className="simple-card" onSubmit={submit}><Link href="/">← DRAMAX</Link><h1>Buat password baru</h1><input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password baru"/><button className="loginbtn">Simpan password</button>{message&&<p className="notice success">{message}</p>}{error&&<p className="notice error">{error}</p>}</form></main>}

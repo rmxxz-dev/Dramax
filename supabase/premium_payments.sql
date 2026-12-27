@@ -270,7 +270,7 @@ as $$
   end;
 $$;
 revoke all on function public.has_active_premium(uuid) from public;
-grant execute on function public.has_active_premium(uuid) to authenticated;
+grant execute on function public.has_active_premium(uuid) to anon, authenticated;
 
 drop policy if exists "episode_streams_entitled_read" on public.episode_streams;
 create policy "episode_streams_entitled_read" on public.episode_streams

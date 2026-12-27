@@ -6,16 +6,35 @@ Platform streaming drama pendek multibahasa dengan antarmuka Bahasa Indonesia.
 Next.js 15, React 19, TypeScript, Tailwind CSS, Supabase Auth/PostgreSQL, Vercel.
 
 ## Setup
-1. Buat project Supabase dan jalankan seluruh file supabase/schema.sql melalui SQL Editor.
-2. Isi NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY di Vercel dan .env.local.
+1. Buat project Supabase dan jalankan seluruh file `supabase/schema.sql` melalui SQL Editor. Untuk project yang sudah pernah menjalankan versi lama, jalankan ulang seluruh file terbaru agar migrasi kolom email dan kontrol akun Owner ikut diterapkan.
+2. Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` di Vercel dan `.env.local`. Gunakan Publishable/anon key, jangan gunakan service-role key pada browser.
 3. Aktifkan Email provider dan Google provider pada Supabase Authentication.
-4. Tambahkan URL callback https://DOMAIN/auth/callback pada daftar Redirect URLs Supabase.
-5. Jalankan npm install, npm run build, lalu npm run dev.
+4. Tambahkan URL callback website `https://DOMAIN/auth/callback` dan URL reset password `https://DOMAIN/reset-password` pada daftar Redirect URLs Supabase.
+5. Jalankan `npm install`, `npm run build`, lalu `npm run dev`.
 
-## Catatan fitur dan keamanan
-Login email/password, pendaftaran, Google OAuth, reset password, katalog, detail drama, daftar episode, favorit, profil, dan dashboard pengelolaan dasar telah disiapkan pada kode.
-Schema menggunakan Row Level Security. Jalankan ulang seluruh `supabase/schema.sql` setelah perubahan terbaru agar tabel `episode_streams` dibuat. Migrasi ini memindahkan URL HLS dari tabel episode ke tabel stream yang dilindungi RLS, sehingga URL episode Premium tidak dapat dibaca oleh akun Free. Role Owner tidak bisa dipilih saat pendaftaran. Dua akun Owner awal hanya boleh dipromosikan oleh administrator project melalui SQL Editor setelah akun terdaftar dan email diverifikasi.
-Pemutar membutuhkan URL HLS yang sah, aktif, dan mendukung CORS. URL playback disimpan terpisah di `episode_streams`; jangan mengembalikan kolom URL stream ke tabel `episodes` atau menghapus kebijakan RLS tabel stream. Hanya unggah konten yang dimiliki atau memiliki izin distribusi.
-Pembayaran Premium belum terhubung ke payment gateway. Jangan aktifkan status Premium dari browser; implementasikan melalui webhook server tepercaya.
-Katalog saat ini masih berupa konten contoh. Metadata, poster, video, subtitle, lisensi, syarat layanan, dan kebijakan privasi harus disediakan sebelum peluncuran publik.
-Jangan pernah commit secret atau service-role key.
+## Fitur aplikasi
+Autentikasi email/password, pendaftaran, Google OAuth, reset password, katalog, detail drama, pemutar HLS, favorit, riwayat, profil, serta dashboard pengelola untuk katalog dan episode. Dashboard Owner juga memiliki daftar akun, pengaturan role, dan aktivasi Premium manual melalui fungsi database yang dilindungi.
+
+## Owner dan hak akses
+Pendaftaran publik selalu membuat akun sebagai `member`; pengguna tidak dapat memilih role istimewa. Buat kedua akun Owner dengan pendaftaran normal dan verifikasi email. Setelah akun Owner pertama dipromosikan dengan aman dari Supabase SQL Editor oleh pemilik project, Owner pertama dapat membuka menu Pengguna dan mempromosikan akun kedua menjadi Owner. Kedua Owner memiliki hak yang setara; dashboard tidak mengizinkan penurunan role akun Owner. Jangan pernah membagikan password atau memasukkan secret ke repository.
+
+Jika perlu promosi Owner pertama, jalankan dari SQL Editor setelah memastikan email akun yang benar:
+```sql
+update public.profiles
+set role = 'owner', updated_at = now()
+where lower(email) = lower('EMAIL_OWNER_PERTAMA');
+```
+Verifikasi hasilnya sebelum logout:
+```sql
+select email, role, premium_status from public.profiles
+where lower(email) = lower('EMAIL_OWNER_PERTAMA');
+```
+
+## Video dan keamanan
+Pemutar membutuhkan URL HLS yang sah, aktif, dan mendukung CORS. URL playback disimpan terpisah di `episode_streams`; jangan kembalikan kolom URL stream ke tabel `episodes` atau hapus kebijakan RLS tabel stream. Hanya unggah konten yang dimiliki atau memiliki izin distribusi. Konten contoh bukan video berlisensi untuk publikasi.
+
+## Pembayaran Premium
+Halaman Premium dan pengelolaan status Premium tersedia, tetapi pembayaran otomatis belum diaktifkan. Aktivasi melalui dashboard adalah pemberian akses manual oleh Owner, bukan bukti pembayaran. Integrasi otomatis memerlukan akun payment gateway, kredensial server privat, URL webhook, dan pengujian transaksi sandbox sebelum transaksi nyata. Jangan pernah mengaktifkan Premium berdasarkan callback browser.
+
+## Sebelum peluncuran publik
+Sediakan metadata/poster/video/subtitle berlisensi, konfigurasi Google OAuth, kebijakan privasi dan syarat layanan, payment gateway, serta lakukan pengujian end-to-end. Jangan pernah commit secret, password, database URL privat, atau service-role key.

@@ -46,12 +46,13 @@ export default function Watch() {
           if (syncError) throw new Error("Status Premium belum dapat diverifikasi. Coba muat ulang.");
           const { data: profile, error: profileError } = await sb
             .from("profiles")
-            .select("premium_status,premium_expires_at")
+            .select("role,premium_status,premium_expires_at")
             .eq("id", user.id)
             .single();
           const expiry = profile?.premium_expires_at ? new Date(profile.premium_expires_at).getTime() : null;
-          const stillActive = profile?.premium_status === "active" &&
-            (expiry === null || (Number.isFinite(expiry) && expiry > Date.now()));
+          const isOwner = profile?.role === "owner";
+          const stillActive = isOwner || (profile?.premium_status === "active" &&
+            (expiry === null || (Number.isFinite(expiry) && expiry > Date.now())));
           if (profileError || !stillActive) {
             throw new Error("Episode ini khusus pelanggan Premium yang masih aktif.");
           }

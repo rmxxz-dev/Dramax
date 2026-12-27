@@ -201,7 +201,7 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $function$
   select public.is_content_manager() or exists (
     select 1
     from public.episode_streams es
@@ -212,7 +212,7 @@ as $
       and d.status='published'
       and (not e.is_premium or public.has_active_premium(auth.uid()))
   );
-$;
+$function$;
 revoke all on function public.can_access_episode_video(text) from public;
 grant execute on function public.can_access_episode_video(text) to anon, authenticated;
 

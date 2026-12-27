@@ -1,0 +1,10 @@
+import type { Metadata } from "next";
+import "./globals.css";
+export const metadata: Metadata = {
+  title: "DRAMAX — Cerita yang Bikin Ketagihan",
+  description: "Temukan dan nikmati drama pendek pilihan dari berbagai negara di DRAMAX.",
+  applicationName: "DRAMAX",
+};
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="id"><body>{children}</body></html>;
+}

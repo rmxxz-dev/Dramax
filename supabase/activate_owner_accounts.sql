@@ -1,6 +1,7 @@
 -- DRAMAX: promote the two trusted platform owners.
--- Run in Supabase SQL Editor after BOTH accounts have registered.
--- This uses auth.users email records; it does not expose a public role-escalation endpoint.
+-- Run in Supabase SQL Editor after the accounts have registered.
+-- Match email in auth.users, but write only id and role to profiles.
+-- The profiles table does not need an email column.
 
 do $$
 declare
@@ -14,22 +15,21 @@ begin
   ) into owner_found;
 
   if not owner_found then
-    raise exception 'Akun Owner utama belum terdaftar di Supabase Auth. Daftarkan/login dahulu dengan email yang ditentukan.';
+    raise exception 'Akun Owner utama belum terdaftar di Supabase Auth. Daftarkan/login dahulu dengan email utama.';
   end if;
 
-  insert into public.profiles (id, email, role)
-  select u.id, u.email, 'owner'
+  insert into public.profiles (id, role)
+  select u.id, 'owner'
   from auth.users u
   where lower(u.email) in (lower(owner_email), lower(second_owner_email))
   on conflict (id) do update
-    set email = excluded.email,
-        role = 'owner',
+    set role = 'owner',
         updated_at = now();
 
-  raise notice 'Akun Owner utama sudah dipromosikan. Akun Owner kedua juga dipromosikan jika sudah terdaftar.';
+  raise notice 'Promosi Owner selesai untuk akun yang sudah terdaftar.';
 end $$;
 
--- Verify the result:
+-- Verifikasi: akun yang sudah terdaftar akan tampil dengan role owner.
 select u.email, p.role
 from auth.users u
 join public.profiles p on p.id = u.id

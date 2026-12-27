@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft, BadgeCheck, Bookmark, Clapperboard, Clock3, Crown,
+  ArrowLeft, BadgeCheck, Bell, Bookmark, Clapperboard, Clock3, Crown,
   CreditCard, Edit3, Film, History, LockKeyhole, LogOut, Mail,
   ShieldCheck, Sparkles, UserRound, X
 } from "lucide-react";
@@ -186,6 +186,7 @@ export default function Profile() {
               <button onClick={sendPasswordReset}><span className="profile-menu-icon"><LockKeyhole size={18}/></span><span><b>Keamanan akun</b><small>Kirim tautan untuk mengganti password</small></span><span className="profile-chevron">›</span></button>
               <Link href="/premium"><span className="profile-menu-icon gold"><Crown size={18}/></span><span><b>Paket Premium</b><small>Lihat paket dan status keanggotaan</small></span><span className="profile-chevron">›</span></Link>
               <Link href="/purchases"><span className="profile-menu-icon"><CreditCard size={18}/></span><span><b>Riwayat pembelian</b><small>Lihat transaksi dan bukti aktivasi</small></span><span className="profile-chevron">›</span></Link>
+              <Link href="/notifications"><span className="profile-menu-icon"><Bell size={18}/></span><span><b>Notifikasi</b><small>Lihat informasi persetujuan pembayaran</small></span><span className="profile-chevron">›</span></Link>
               {["owner", "admin", "developer"].includes(role) && <Link href="/admin"><span className="profile-menu-icon"><ShieldCheck size={18}/></span><span><b>Dashboard pengelola</b><small>Kelola platform DRAMAX</small></span><span className="profile-chevron">›</span></Link>}
             </div>
           </section>

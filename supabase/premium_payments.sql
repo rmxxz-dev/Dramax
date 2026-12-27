@@ -58,12 +58,12 @@ drop policy if exists "premium packages owner manage" on public.premium_packages
 drop policy if exists "premium orders read own or owner" on public.premium_orders;
 
 create policy "premium settings read" on public.premium_settings
-  for select to authenticated using (true);
+  for select to anon, authenticated using (true);
 create policy "premium settings owner manage" on public.premium_settings
   for all to authenticated using (public.is_platform_owner())
   with check (public.is_platform_owner());
 create policy "premium packages read" on public.premium_packages
-  for select to authenticated using (is_active or public.is_platform_owner());
+  for select to anon, authenticated using (is_active or public.is_platform_owner());
 create policy "premium packages owner manage" on public.premium_packages
   for all to authenticated using (public.is_platform_owner())
   with check (public.is_platform_owner());

@@ -61,7 +61,7 @@ export default function Watch() {
           throw new Error("Sumber video belum tersedia atau akses streaming tidak diizinkan.");
         }
         let playbackUrl = stream.video_hls_url;
-        if (!/^https?:\\/\\//i.test(playbackUrl)) {
+        if (!playbackUrl.startsWith("http://") && !playbackUrl.startsWith("https://")) {
           const { data: signed, error: signedError } = await sb.storage
             .from("drama-videos")
             .createSignedUrl(playbackUrl, 4 * 60 * 60);

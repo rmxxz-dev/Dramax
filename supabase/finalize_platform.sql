@@ -1,5 +1,5 @@
 -- DRAMAX final hardening + real viewing analytics.
--- Safe to run after schema.sql, premium_payments.sql and feature_expansion.sql.
+-- Run after schema.sql and premium_payments.sql. This migration includes the feature tables.
 
 begin;
 
@@ -185,7 +185,8 @@ grant insert, update, delete on public.drama, public.episodes to authenticated;
 grant select, insert, update, delete on public.favorites, public.watch_history to authenticated;
 grant select, insert, update, delete on public.episode_streams to authenticated;
 grant select on public.profiles to authenticated;
-grant select, insert, update, delete on public.drama_reviews to authenticated;
+grant select on public.drama_reviews to anon, authenticated;
+grant insert, update, delete on public.drama_reviews to authenticated;
 grant select, insert, update on public.content_reports to authenticated;
 grant select, insert, update, delete on public.promo_banners to authenticated;
 grant select on public.promo_banners to anon;

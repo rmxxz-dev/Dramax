@@ -124,12 +124,16 @@ as $$
 declare
   chosen public.premium_packages%rowtype;
   enabled boolean;
+  configured_qris text;
   new_id uuid;
 begin
   if auth.uid() is null then raise exception 'Silakan login terlebih dahulu.'; end if;
-  select payments_enabled into enabled from public.premium_settings where id = 1;
+  select payments_enabled, qris_path into enabled, configured_qris from public.premium_settings where id = 1;
   if coalesce(enabled, false) is not true then
     raise exception 'Pembayaran Premium sedang dinonaktifkan.';
+  end if;
+  if configured_qris is null or configured_qris = '' then
+    raise exception 'QRIS belum diatur Owner.';
   end if;
   select * into chosen from public.premium_packages
     where id = target_package_id and is_active = true;

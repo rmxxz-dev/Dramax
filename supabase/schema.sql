@@ -124,3 +124,12 @@ begin
 end; $$;
 revoke all on function public.owner_update_account(uuid,text,text) from public;
 grant execute on function public.owner_update_account(uuid,text,text) to authenticated;
+
+
+-- PostgREST table privileges (RLS policies above still restrict row access).
+grant usage on schema public to anon, authenticated;
+grant select on public.drama, public.episodes to anon, authenticated;
+grant insert, update, delete on public.drama, public.episodes to authenticated;
+grant select, insert, update, delete on public.favorites, public.watch_history to authenticated;
+grant select, insert, update, delete on public.episode_streams to authenticated;
+grant select on public.profiles to authenticated;

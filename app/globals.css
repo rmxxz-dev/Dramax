@@ -89,3 +89,36 @@
 .detail-community-links{display:flex;flex-wrap:wrap;gap:10px;margin:20px clamp(18px,5vw,76px);padding:0}
 .detail-community-links a{display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border:1px solid rgba(192,132,252,.25);border-radius:10px;background:#171320;color:#e5d8f3;text-decoration:none;font-size:12px;font-weight:700}
 .detail-community-links a:hover{border-color:#a855f7;background:#21182c}
+
+
+/* DRAMAX: clearer type scale, stronger emphasis and readable content rhythm. */
+:where(.hero,.detail-hero,.watch-info,.admin-main,.premium-card,.simple-card,.profile-page,.library-page,.episode-section) h1,
+:where(.hero,.detail-hero,.watch-info,.admin-main,.premium-card,.simple-card,.profile-page,.library-page,.episode-section) h2,
+:where(.hero,.detail-hero,.watch-info,.admin-main,.premium-card,.simple-card,.profile-page,.library-page,.episode-section) h3 {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-weight: 850;
+  letter-spacing: -.55px;
+}
+:where(.detail-hero,.watch-info,.episode-section,.admin-panel,.premium-shop) p {
+  line-height: 1.75;
+}
+:where(.detail-hero,.watch-info,.episode-section) h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.08; }
+:where(.admin-panel,.admin-row,.order-admin-card,.purchase-item,.payment-detail) strong,
+:where(.admin-panel,.admin-row,.order-admin-card,.purchase-item,.payment-detail) b {
+  font-weight: 800;
+}
+:where(.admin-panel,.admin-row,.order-admin-card,.purchase-item,.payment-detail) small {
+  line-height: 1.55;
+}
+.owner-lifetime-card {
+  margin: 18px 0;
+  padding: 22px;
+  border: 1px solid rgba(230,190,112,.34);
+  border-radius: 16px;
+  background: linear-gradient(130deg,rgba(112,79,34,.25),rgba(33,25,35,.92));
+  display: grid;
+  gap: 10px;
+}
+.owner-lifetime-card h2 { margin: 0; font: 850 24px Manrope,sans-serif; color: #f5d58e; }
+.owner-lifetime-card p { margin: 0; color: #d2c7b5; font-size: 13px; line-height: 1.7; }
+.owner-lifetime-card strong { color: #f5d58e; font-size: 11px; letter-spacing: 1.4px; }

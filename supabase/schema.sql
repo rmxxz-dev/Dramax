@@ -3,6 +3,7 @@ create extension if not exists pgcrypto;
 create table if not exists public.profiles(id uuid primary key references auth.users(id) on delete cascade,display_name text,avatar_url text,role text not null default 'member' check(role in ('member','admin','owner','developer')),premium_status text not null default 'free' check(premium_status in ('free','active','expired')),created_at timestamptz not null default now(),updated_at timestamptz not null default now());
 create table if not exists public.drama(id uuid primary key default gen_random_uuid(),title text not null,synopsis text,country text not null default 'China',genre text[] not null default '{}',poster_url text,banner_url text,status text not null default 'draft' check(status in ('draft','published','archived')),is_premium boolean not null default false,created_by uuid references public.profiles(id),created_at timestamptz not null default now(),updated_at timestamptz not null default now());
 create table if not exists public.episodes(id uuid primary key default gen_random_uuid(),drama_id uuid not null references public.drama(id) on delete cascade,episode_number integer not null check(episode_number>0),title text,video_hls_url text,duration_seconds integer,is_premium boolean not null default false,published_at timestamptz,created_at timestamptz not null default now(),unique(drama_id,episode_number));
+create table if not exists public.episode_streams(episode_id uuid primary key references public.episodes(id) on delete cascade,video_hls_url text not null,created_at timestamptz not null default now());
 create table if not exists public.favorites(user_id uuid not null references public.profiles(id) on delete cascade,drama_id uuid not null references public.drama(id) on delete cascade,created_at timestamptz not null default now(),primary key(user_id,drama_id));
 create table if not exists public.watch_history(user_id uuid not null references public.profiles(id) on delete cascade,episode_id uuid not null references public.episodes(id) on delete cascade,progress_seconds integer not null default 0 check(progress_seconds>=0),completed boolean not null default false,updated_at timestamptz not null default now(),primary key(user_id,episode_id));
 create index if not exists drama_status_idx on public.drama(status);
@@ -29,3 +30,47 @@ drop trigger if exists on_auth_user_created on auth.users;create trigger on_auth
 -- After both trusted accounts register and verify, use their auth.users UUIDs:
 -- update public.profiles set role='owner' where id in ('FIRST_OWNER_UUID','SECOND_OWNER_UUID');
 -- Never expose the service-role key or let public signup select a privileged role.
+
+
+-- Protected stream URLs: metadata can be listed, but the actual playback URL
+-- is only readable by entitled viewers or content managers.
+create table if not exists public.episode_streams(
+  episode_id uuid primary key references public.episodes(id) on delete cascade,
+  video_hls_url text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.episode_streams enable row level security;
+do $$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema='public' and table_name='episodes' and column_name='video_hls_url'
+  ) then
+    insert into public.episode_streams(episode_id,video_hls_url)
+    select id,video_hls_url from public.episodes
+    where video_hls_url is not null and video_hls_url <> ''
+    on conflict(episode_id) do update set video_hls_url=excluded.video_hls_url;
+    alter table public.episodes drop column video_hls_url;
+  end if;
+end $$;
+drop policy if exists "episode_streams_entitled_read" on public.episode_streams;
+drop policy if exists "episode_streams_manager_write" on public.episode_streams;
+create policy "episode_streams_entitled_read" on public.episode_streams
+for select using (
+  public.is_content_manager()
+  or exists (
+    select 1 from public.episodes e
+    where e.id=episode_streams.episode_id
+      and e.published_at is not null
+      and (
+        not e.is_premium
+        or exists (
+          select 1 from public.profiles p
+          where p.id=auth.uid() and p.premium_status='active'
+        )
+      )
+  )
+);
+create policy "episode_streams_manager_write" on public.episode_streams
+for all using(public.is_content_manager())
+with check(public.is_content_manager());

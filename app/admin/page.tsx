@@ -55,13 +55,13 @@ export default function AdminPage() {
     if(!videoFile){setError("Pilih file video MP4 terlebih dahulu.");return;}
     if(!videoFile.name.toLowerCase().endsWith(".mp4") || (videoFile.type && videoFile.type!=="video/mp4")){setError("Format video harus MP4.");return;}
     const sb=getClient();setError("");setNotice("");setUploading(true);
-    const storagePath=epForm.drama_id+"/"+crypto.randomUUID()+".mp4";
+    const episodeId=crypto.randomUUID();
+    const storagePath=episodeId+".mp4";
     const {error:uploadError}=await sb.storage.from("drama-videos").upload(storagePath,videoFile,{contentType:"video/mp4",cacheControl:"3600",upsert:false});
     if(uploadError){setUploading(false);setError("Video gagal diunggah: "+uploadError.message);return;}
-    const {data:created,error}=await sb.from("episodes").insert({drama_id:epForm.drama_id,episode_number:Number(epForm.episode_number),duration_seconds:epForm.duration_seconds?Number(epForm.duration_seconds):null,is_premium:epForm.is_premium,published_at:epForm.published?new Date().toISOString():null}).select("id").single();
+    const {data:created,error}=await sb.from("episodes").insert({id:episodeId,drama_id:epForm.drama_id,episode_number:Number(epForm.episode_number),duration_seconds:epForm.duration_seconds?Number(epForm.duration_seconds):null,is_premium:epForm.is_premium,published_at:epForm.published?new Date().toISOString():null}).select("id").single();
     if(error||!created){await sb.storage.from("drama-videos").remove([storagePath]);setUploading(false);setError(error?.message||"Gagal membuat episode.");return;}
-    const videoUrl=sb.storage.from("drama-videos").getPublicUrl(storagePath).data.publicUrl;
-    const {error:streamError}=await sb.from("episode_streams").insert({episode_id:created.id,video_hls_url:videoUrl});
+    const {error:streamError}=await sb.from("episode_streams").insert({episode_id:created.id,video_hls_url:storagePath});
     if(streamError){await sb.from("episodes").delete().eq("id",created.id);await sb.storage.from("drama-videos").remove([storagePath]);setUploading(false);setError("Data video gagal disimpan: "+streamError.message);return;}
     setNotice("Episode dan video berhasil diunggah.");
     setEpForm({...epForm,episode_number:String(Number(epForm.episode_number)+1),duration_seconds:""});

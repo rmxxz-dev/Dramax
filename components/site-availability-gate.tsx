@@ -22,7 +22,7 @@ export default function SiteAvailabilityGate({ children }: { children: React.Rea
       let canManage = false;
       if (user) {
         const { data: profile } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
-        canManage = ["admin", "owner", "developer"].includes(profile?.role || "");
+        canManage = ["admin", "owner"].includes(profile?.role || "");
       }
       if (!active) return;
       setSetting(row ? { is_online: Boolean(row.is_online), reason: row.reason || "" } : null);

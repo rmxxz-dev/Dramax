@@ -53,7 +53,7 @@ export default function HomePage() {
     sb.auth.getSession().then(({ data }) => {
       if (!active) return;
       setSignedIn(Boolean(data.session));
-      if (!data.session && !window.localStorage.getItem("dramax_welcome_seen")) router.replace("/welcome");
+      if (!data.session) router.replace("/welcome");
     });
     const { data: authListener } = sb.auth.onAuthStateChange((_event, session) => {
       if (active) setSignedIn(Boolean(session));

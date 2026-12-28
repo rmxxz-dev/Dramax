@@ -19,10 +19,14 @@ export default function WelcomePage() {
   const [destination, setDestination] = useState<"choose" | null>(null);
   const [holding, setHolding] = useState(false);
   const [complete, setComplete] = useState(false);
+  const [returningUser, setReturningUser] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (window.localStorage.getItem("dramax_welcome_seen") === "1") setDestination("choose");
+    if (window.localStorage.getItem("dramax_welcome_seen") === "1") {
+      setReturningUser(true);
+      setDestination("choose");
+    }
   }, []);
 
   function startHold(event: React.PointerEvent<HTMLButtonElement>) {
@@ -87,8 +91,8 @@ export default function WelcomePage() {
         <section className="fingerprint-content">
           <button className="fingerprint-back" onClick={() => { setDestination(null); setComplete(false); }}><ArrowLeft size={16} /> Kembali</button>
           <span className="welcome-kicker">DRAMAX FINGERPRINT EXPERIENCE</span>
-          <h1>{complete ? "Animasi selesai!" : "Sentuh untuk melanjutkan"}</h1>
-          <p>{complete ? "Terima kasih! Kamu bisa melanjutkan ke halaman akun." : "Tekan dan tahan gambar sidik jari menggunakan jempol atau jari lainnya."}</p>
+          <h1>{complete ? "Siap melanjutkan!" : returningUser ? "Selamat datang kembali" : "Sentuh untuk melanjutkan"}</h1>
+          <p>{complete ? "Terima kasih! Kamu bisa melanjutkan ke halaman akun." : returningUser ? "Senang melihatmu lagi di DRAMAX. Tekan dan tahan sidik jari untuk melanjutkan." : "Tekan dan tahan gambar sidik jari menggunakan jempol atau jari lainnya."}</p>
           <button
             type="button"
             className={"fingerprint-scan " + (holding ? "is-scanning" : "") + (complete ? " is-complete" : "")}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search, Play, ChevronRight, ChevronLeft, Sparkles, Flame, Crown, Home, Compass, Heart, History, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -34,6 +35,7 @@ function Poster({ drama }: { drama: Drama }) {
 }
 
 export default function HomePage() {
+  const router = useRouter();
   const [category, setCategory] = useState("Semua");
   const [catalog, setCatalog] = useState<Drama[]>([]);
   const [banners, setBanners] = useState<PromoBanner[]>([]);
@@ -49,7 +51,9 @@ export default function HomePage() {
     let active = true;
 
     sb.auth.getSession().then(({ data }) => {
-      if (active) setSignedIn(Boolean(data.session));
+      if (!active) return;
+      setSignedIn(Boolean(data.session));
+      if (!data.session && !window.localStorage.getItem("dramax_welcome_seen")) router.replace("/welcome");
     });
     const { data: authListener } = sb.auth.onAuthStateChange((_event, session) => {
       if (active) setSignedIn(Boolean(session));
@@ -85,7 +89,7 @@ export default function HomePage() {
       active = false;
       authListener.subscription.unsubscribe();
     };
-  }, []);
+  }, [router]);
 
   const slides = useMemo<HomeSlide[]>(() => {
     const latest = catalog.slice(0, 5).map((drama) => ({

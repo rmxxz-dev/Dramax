@@ -164,6 +164,12 @@ export default function Watch() {
                 }
               }}
               preload="metadata"
+              onLoadedMetadata={() => setError("")}
+              onError={() => {
+                const code = videoRef.current?.error?.code;
+                const reason = code === 2 ? "Koneksi terputus saat mengambil video." : code === 3 ? "Format atau data video tidak dapat dibaca." : code === 4 ? "File video tidak ditemukan atau formatnya tidak didukung." : "Video gagal dimuat. Periksa sumber video dan koneksi internet.";
+                setError(reason);
+              }}
               poster={drama?.banner_url || drama?.poster_url || undefined}
               onTimeUpdate={(event) => {
                 void saveProgress(event.currentTarget.currentTime, event.currentTarget.duration);

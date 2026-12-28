@@ -20,8 +20,8 @@ export default function SiteControlPage() {
     const { data: { user } } = await sb.auth.getUser();
     if (!user) { window.location.assign("/login"); return; }
     const { data: profile } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
-    if (!profile || !["admin", "owner", "developer"].includes(profile.role)) {
-      setError("Akses ditolak. Halaman ini hanya untuk Admin, Owner, dan Developer.");
+    if (!profile || !["admin", "owner"].includes(profile.role)) {
+      setError("Akses ditolak. Halaman ini hanya untuk Admin dan Owner.");
       setReady(true);
       return;
     }

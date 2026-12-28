@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import SiteAvailabilityGate from "@/components/site-availability-gate";
 
 const siteUrl = "https://dramax-sjn8.vercel.app";
 
@@ -32,5 +33,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="id"><body>{children}</body></html>;
+  return <html lang="id"><body><SiteAvailabilityGate>{children}</SiteAvailabilityGate><div className="dramax-creator-watermark">Website dibuat oleh <strong>ramzz</strong></div></body></html>;
 }

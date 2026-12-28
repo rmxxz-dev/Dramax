@@ -54,7 +54,7 @@ values
     'd2a00000-0000-4000-8000-000000000002',
     1,
     'Episode 1',
-    888,
+    10,
     false,
     now()
   )
@@ -70,11 +70,11 @@ insert into public.episode_streams (episode_id, video_hls_url)
 values
   (
     'e2a00000-0000-4000-8000-000000000001',
-    'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+    'https://uploads.video-commander.com/sample/BigBuckBunny.mp4'
   ),
   (
     'e2a00000-0000-4000-8000-000000000002',
-    'https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4'
+    'https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_30MB.mp4'
   )
 on conflict (episode_id) do update set
   video_hls_url=excluded.video_hls_url;

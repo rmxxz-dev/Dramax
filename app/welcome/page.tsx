@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Clapperboard, Film, Sparkles, Crown, Fingerprint, CheckCircle2 } from "lucide-react";
 
@@ -16,10 +16,14 @@ const slides = [
 export default function WelcomePage() {
   const router = useRouter();
   const [slide, setSlide] = useState(0);
-  const [destination, setDestination] = useState<"register" | "login" | null>(null);
+  const [destination, setDestination] = useState<"choose" | null>(null);
   const [holding, setHolding] = useState(false);
   const [complete, setComplete] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (window.localStorage.getItem("dramax_welcome_seen") === "1") setDestination("choose");
+  }, []);
 
   function startHold(event: React.PointerEvent<HTMLButtonElement>) {
     if (complete || holding) return;
@@ -42,10 +46,9 @@ export default function WelcomePage() {
     setComplete(false);
   }
 
-  function finish() {
-    if (!destination) return;
+  function finish(mode: "register" | "login") {
     window.localStorage.setItem("dramax_welcome_seen", "1");
-    router.push(destination === "register" ? "/login?mode=register" : "/login");
+    router.push(mode === "register" ? "/login?mode=register" : "/login");
   }
 
   const CurrentIcon = slides[slide].icon;
@@ -76,7 +79,7 @@ export default function WelcomePage() {
             <div className="welcome-dots">{slides.map((item, index) => <button key={item.tag} aria-label={"Slide " + (index + 1)} className={index === slide ? "active" : ""} onClick={() => setSlide(index)} />)}</div>
             <div className="welcome-actions">
               <button className="welcome-skip" onClick={() => setSlide(4)}>Lewati</button>
-              {slide < 4 ? <button className="welcome-next" onClick={() => setSlide(slide + 1)}>Selanjutnya <ArrowRight size={17} /></button> : <button className="welcome-next" onClick={() => setDestination("register")}>Daftar / Login <ArrowRight size={17} /></button>}
+              {slide < 4 ? <button className="welcome-next" onClick={() => setSlide(slide + 1)}>Selanjutnya <ArrowRight size={17} /></button> : <button className="welcome-next" onClick={() => setDestination("choose")}>Daftar / Login <ArrowRight size={17} /></button>}
             </div>
           </div>
         </section>
@@ -100,7 +103,7 @@ export default function WelcomePage() {
           </button>
           <div className="fingerprint-hint">{complete ? "VERIFIKASI ANIMASI BERHASIL" : holding ? "TAHAN TERUS..." : "TEKAN & TAHAN DI SINI"}</div>
           <div className="fingerprint-disclaimer">Informasi: Ini hanya animasi interaktif untuk hiburan. DRAMAX tidak memindai, membaca, atau menyimpan sidik jari maupun data biometrik asli.</div>
-          {complete && <button className="welcome-next fingerprint-finish" onClick={finish}>Lanjutkan <ArrowRight size={17} /></button>}
+          {complete && <div className="fingerprint-choice"><button className="welcome-next fingerprint-finish" onClick={() => finish("register")}>Daftar <ArrowRight size={17} /></button><button className="welcome-next fingerprint-finish fingerprint-login" onClick={() => finish("login")}>Login <ArrowRight size={17} /></button></div>}
         </section>
       )}
       <footer className="welcome-footer">© 2026 DRAMAX · Cerita yang bikin ketagihan.</footer>

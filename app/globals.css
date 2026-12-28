@@ -177,3 +177,44 @@
 @media(prefers-reduced-motion:reduce){
   .home-carousel-slide,.home-carousel-arrow,.home-carousel-dots button{transition:none}
 }
+
+
+/* DRAMAX first-visit welcome and returning-user fingerprint gate */
+.welcome-screen{position:relative;isolation:isolate;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 42%,#17112d 0%,#090811 54%,#05050a 100%);color:#fff;padding:24px clamp(20px,5vw,76px) 18px}
+.welcome-glow{position:absolute;z-index:-1;width:420px;height:420px;border-radius:50%;filter:blur(100px);opacity:.2;pointer-events:none}
+.welcome-glow-one{background:#6c36d7;top:12%;left:-180px}.welcome-glow-two{background:#087cce;right:-180px;bottom:4%}
+.welcome-header{width:100%;max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.welcome-brand{font-size:25px;font-weight:950;letter-spacing:-1.5px;color:#fff;text-decoration:none}.welcome-brand span{color:#8e70ff}
+.welcome-header>span,.welcome-kicker{font-size:10px;font-weight:800;letter-spacing:2.3px;color:#a99ad9}
+.welcome-content{width:100%;max-width:760px;margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:38px 0}
+.welcome-art{position:relative;width:220px;height:220px;display:grid;place-items:center;margin-bottom:35px}
+.welcome-icon{width:144px;height:144px;border-radius:42px;display:grid;place-items:center;color:#d9ccff;background:linear-gradient(145deg,rgba(125,92,255,.24),rgba(31,150,255,.1));border:1px solid rgba(179,155,255,.35);box-shadow:0 0 70px rgba(111,75,255,.23),inset 0 0 35px rgba(110,90,255,.13)}
+.welcome-orbit{position:absolute;border:1px solid rgba(151,126,255,.24);border-radius:50%;inset:0;animation:welcomeOrbit 18s linear infinite}.welcome-orbit.orbit-two{inset:17px;border-style:dashed;animation-direction:reverse;animation-duration:25s}
+.welcome-spark{position:absolute;color:#b9a5ff;font-size:25px}.spark-one{top:16px;right:22px}.spark-two{bottom:20px;left:18px}
+@keyframes welcomeOrbit{to{transform:rotate(360deg)}}
+.welcome-copy h1,.fingerprint-content h1{font-size:clamp(32px,6vw,54px);line-height:1.08;letter-spacing:-1.8px;margin:13px 0 12px;font-weight:900}
+.welcome-copy p,.fingerprint-content>p{max-width:510px;margin:0 auto;color:#b9b4c9;font-size:15px;line-height:1.75}
+.welcome-controls{width:100%;max-width:580px;margin-top:45px}
+.welcome-dots{display:flex;justify-content:center;gap:8px;margin-bottom:25px}
+.welcome-dots button{width:7px;height:7px;border:0;border-radius:20px;padding:0;background:#514a67;transition:all .2s}
+.welcome-dots button.active{width:25px;background:#a58aff}
+.welcome-actions{display:flex;align-items:center;justify-content:space-between}
+.welcome-skip,.fingerprint-back{background:transparent;border:0;color:#aaa3bb;font-size:13px;padding:12px;cursor:pointer}
+.welcome-next{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:13px;padding:14px 22px;background:linear-gradient(100deg,#7046e8,#287bdc);color:#fff;font-size:13px;font-weight:800;box-shadow:0 9px 30px rgba(74,75,220,.25);cursor:pointer}
+.fingerprint-content{width:100%;max-width:620px;margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 0}
+.fingerprint-back{align-self:flex-start;display:flex;align-items:center;gap:8px;margin-bottom:34px}
+.fingerprint-content h1{font-size:clamp(29px,5vw,43px)}
+.fingerprint-content>p{font-size:14px}
+.fingerprint-scan{position:relative;overflow:hidden;width:190px;height:190px;margin:38px 0 18px;border-radius:50%;display:grid;place-items:center;color:#a9a1ff;background:radial-gradient(circle,rgba(87,80,211,.2),rgba(20,24,54,.55));border:1px solid rgba(155,145,255,.4);box-shadow:0 0 55px rgba(89,89,255,.17),inset 0 0 40px rgba(83,112,255,.1);touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.fingerprint-scan.is-scanning{color:#76d9ff;box-shadow:0 0 75px rgba(44,171,255,.42),inset 0 0 45px rgba(70,160,255,.24);border-color:#70caff}
+.fingerprint-scan.is-complete{color:#7de5c2;border-color:#7de5c2;box-shadow:0 0 65px rgba(57,225,173,.25)}
+.fingerprint-progress{position:absolute;left:0;bottom:0;width:100%;height:0;background:linear-gradient(0deg,rgba(44,153,255,.35),transparent);pointer-events:none}
+.fingerprint-scan.is-scanning .fingerprint-progress{height:100%;animation:fingerprintFill 1.6s linear forwards}
+@keyframes fingerprintFill{from{height:0}to{height:100%}}
+.fingerprint-hint{font-size:10px;font-weight:900;letter-spacing:2px;color:#a99ad9}
+.fingerprint-disclaimer{max-width:450px;margin-top:28px;padding:12px 15px;border:1px solid rgba(166,154,210,.16);border-radius:11px;background:rgba(255,255,255,.035);color:#9690a8;font-size:11px;line-height:1.65}
+.fingerprint-choice{display:flex;gap:12px;margin-top:25px}
+.fingerprint-finish{min-width:130px}.fingerprint-login{background:rgba(255,255,255,.08);border:1px solid rgba(180,169,220,.28);box-shadow:none}
+.welcome-footer{max-width:1180px;width:100%;margin:20px auto 0;text-align:center;color:#6e687e;font-size:10px;letter-spacing:.4px}
+@media(max-width:600px){.welcome-screen{padding:20px 20px 15px}.welcome-header>span{font-size:8px;letter-spacing:1.2px}.welcome-content{padding:25px 0}.welcome-art{width:185px;height:185px;margin-bottom:28px}.welcome-icon{width:125px;height:125px;border-radius:35px}.welcome-copy p{font-size:13px}.welcome-controls{margin-top:35px}.fingerprint-content{padding:15px 0}.fingerprint-back{margin-bottom:28px}.fingerprint-scan{width:170px;height:170px;margin:30px 0 17px}}
+@media(prefers-reduced-motion:reduce){.welcome-orbit{animation:none}.fingerprint-scan.is-scanning .fingerprint-progress{animation-duration:1.6s}}

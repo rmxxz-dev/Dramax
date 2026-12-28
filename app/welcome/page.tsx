@@ -45,11 +45,6 @@ export default function WelcomePage() {
     if (!complete) setHolding(false);
   }
 
-  function continueToAuth(mode: "register" | "login") {
-    setDestination(mode);
-    setComplete(false);
-  }
-
   function finish(mode: "register" | "login") {
     window.localStorage.setItem("dramax_welcome_seen", "1");
     router.push(mode === "register" ? "/login?mode=register" : "/login");

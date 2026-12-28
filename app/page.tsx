@@ -184,9 +184,9 @@ export default function HomePage() {
               key={slide.id}
               className={`home-carousel-slide ${index === activeSlide ? "is-active" : ""}`}
               aria-hidden={index !== activeSlide}
-              style={slide.image_url
-                ? { backgroundImage: `linear-gradient(90deg,rgba(8,6,14,.96) 0%,rgba(8,6,14,.78) 48%,rgba(8,6,14,.2) 100%),url("${slide.image_url}")` }
-                : undefined}
+              style={{
+                backgroundImage: `linear-gradient(90deg,rgba(8,6,14,.94) 0%,rgba(8,6,14,.72) 48%,rgba(8,6,14,.18) 100%),url("${slide.image_url || "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1800&q=85"}")`
+              }}
             >
               <div className="home-carousel-copy">
                 <span className="eyebrow">{slide.eyebrow}</span>

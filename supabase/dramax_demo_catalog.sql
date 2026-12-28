@@ -70,11 +70,11 @@ insert into public.episode_streams (episode_id, video_hls_url)
 values
   (
     'e2a00000-0000-4000-8000-000000000001',
-    'https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4'
+    'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
   ),
   (
     'e2a00000-0000-4000-8000-000000000002',
-    'https://download.blender.org/durian/movies/sintel-1024-surround.mp4'
+    'https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4'
   )
 on conflict (episode_id) do update set
   video_hls_url=excluded.video_hls_url;

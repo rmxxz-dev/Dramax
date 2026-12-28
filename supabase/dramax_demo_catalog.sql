@@ -74,7 +74,7 @@ values
   ),
   (
     'e2a00000-0000-4000-8000-000000000002',
-    'https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_30MB.mp4'
+    'https://test-videos.co.uk/vids/sintel/mp4/h264/720/Sintel_720_10s_5MB.mp4'
   )
 on conflict (episode_id) do update set
   video_hls_url=excluded.video_hls_url;

@@ -16,7 +16,7 @@ type Drama = {
   image: string;
 };
 
-const categories = ["Semua", "China", "Korea", "Thailand", "Indonesia", "Romantis", "Drama", "Komedi", "Thriller"];
+const categories = ["Semua", "China", "Korea", "Thailand", "Indonesia", "Animasi", "Action", "Romantis", "Komedi", "Petualangan", "Fantasi", "Sci-Fi", "Horor", "Misteri", "Thriller", "Keluarga", "Drama"];
 
 function Poster({ drama }: { drama: Drama }) {
   return (

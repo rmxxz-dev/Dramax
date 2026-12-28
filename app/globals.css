@@ -218,3 +218,34 @@
 .welcome-footer{max-width:1180px;width:100%;margin:20px auto 0;text-align:center;color:#6e687e;font-size:10px;letter-spacing:.4px}
 @media(max-width:600px){.welcome-screen{padding:20px 20px 15px}.welcome-header>span{font-size:8px;letter-spacing:1.2px}.welcome-content{padding:25px 0}.welcome-art{width:185px;height:185px;margin-bottom:28px}.welcome-icon{width:125px;height:125px;border-radius:35px}.welcome-copy p{font-size:13px}.welcome-controls{margin-top:35px}.fingerprint-content{padding:15px 0}.fingerprint-back{margin-bottom:28px}.fingerprint-scan{width:170px;height:170px;margin:30px 0 17px}}
 @media(prefers-reduced-motion:reduce){.welcome-orbit{animation:none}.fingerprint-scan.is-scanning .fingerprint-progress{animation-duration:1.6s}}
+
+
+/* Global DRAMAX creator watermark */
+.dramax-creator-watermark{position:fixed;z-index:90;right:14px;bottom:12px;padding:7px 11px;border:1px solid rgba(192,132,252,.2);border-radius:999px;background:rgba(12,10,18,.78);backdrop-filter:blur(12px);color:#bcb2ca;font-size:10px;letter-spacing:.25px;text-decoration:none;box-shadow:0 4px 18px #0004;pointer-events:none}
+.dramax-creator-watermark strong{color:#d1a3ff;font-weight:800}
+.site-control-float{position:fixed;z-index:95;right:14px;bottom:48px;display:flex;align-items:center;gap:8px;padding:11px 14px;border:1px solid #6e4b99;border-radius:12px;background:#21152f;color:#f3eaff;text-decoration:none;font-size:12px;font-weight:800;box-shadow:0 8px 25px #0008}
+.site-control-page{min-height:100svh;padding:25px clamp(18px,5vw,70px);background:radial-gradient(ellipse at 50% 0%,#211333,#09080f 62%);color:#f7f4fc}
+.site-control-top{max-width:920px;margin:0 auto 35px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.site-control-top>a:last-child{color:#cba2f8;text-decoration:none;font-size:12px}
+.site-control-card{width:min(100%,650px);margin:0 auto;padding:clamp(22px,5vw,38px);border:1px solid #392b4b;border-radius:20px;background:rgba(20,16,29,.95);box-shadow:0 22px 75px #0006}
+.site-control-card h1{font-size:clamp(28px,5vw,40px);margin:10px 0}
+.site-control-card>.muted{line-height:1.7}
+.site-status{display:flex;align-items:center;gap:13px;padding:17px;margin:25px 0;border:1px solid #3c3548;border-radius:14px;background:#171420}
+.site-status>div{display:grid;gap:5px}.site-status small,.site-current-reason small{color:#a49ab2;font-size:9px;letter-spacing:1.5px;font-weight:800}.site-status strong{font-size:14px}
+.site-status-dot{width:12px;height:12px;border-radius:50%;background:#39d69a;box-shadow:0 0 15px #39d69a88}.site-status.offline .site-status-dot{background:#ff647c;box-shadow:0 0 15px #ff647c88}
+.site-reason-label{display:grid;gap:9px;color:#ddd3e8;font-size:12px;font-weight:700;margin-top:22px}
+.site-reason-label textarea{width:100%;resize:vertical;min-height:105px;padding:13px;border:1px solid #40344d;border-radius:11px;background:#100e17;color:#fff;font:inherit;line-height:1.6}
+.site-current-reason{padding:14px;border:1px solid #654458;border-radius:12px;background:#281722}.site-current-reason p{margin:8px 0 0;color:#f4dce4;font-size:13px;line-height:1.6}
+.site-control-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.site-control-actions button,.maintenance-card button{border:0;border-radius:11px;padding:13px;font-weight:800;color:#fff;cursor:pointer}
+.site-control-actions button:disabled{opacity:.4;cursor:not-allowed}.site-off-button{background:#a93650}.site-on-button{background:#16845f}
+.site-control-note,.site-updated{display:block;margin-top:17px;color:#91889e;font-size:10px;line-height:1.65}
+.maintenance-screen{min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#24163a,#09080f 68%);color:#fff}
+.maintenance-card{width:min(100%,560px);padding:clamp(25px,6vw,48px);border:1px solid #49345f;border-radius:24px;background:rgba(20,16,29,.94);text-align:center;box-shadow:0 25px 90px #0008}
+.maintenance-mark{font-size:23px;font-weight:950;letter-spacing:-1px}.maintenance-mark span{color:#9b78ff}
+.maintenance-symbol{width:78px;height:78px;margin:28px auto 20px;border-radius:22px;display:grid;place-items:center;background:#2b2040;color:#c6a7ff;font-size:38px}
+.maintenance-card h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:12px 0}.maintenance-card>p{color:#b8afc7;font-size:13px;line-height:1.8}
+.maintenance-reason{margin:22px 0;padding:15px;border:1px solid #654458;border-radius:12px;background:#281722;display:grid;gap:8px;text-align:left}
+.maintenance-reason small{color:#d49aab;font-size:9px;letter-spacing:1.5px;font-weight:800}.maintenance-reason strong{color:#f4dce4;font-size:13px;line-height:1.6}
+.maintenance-card button{margin-top:12px;background:#7848d8;padding:12px 22px}.maintenance-foot{display:block;margin-top:25px;color:#847b91;font-size:10px}
+@media(max-width:600px){.dramax-creator-watermark{right:8px;bottom:8px;font-size:9px;padding:6px 9px}.site-control-float{right:8px;bottom:42px;padding:10px 12px}.site-control-actions{grid-template-columns:1fr}.site-control-page{padding:18px 14px}}

@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type ProfileData = {
   display_name: string | null;
+  username?: string | null;
   role: string;
   premium_status: string;
   premium_expires_at: string | null;
@@ -49,7 +50,7 @@ export default function Profile() {
 
         const [{ data: profileData, error: profileError }, history, favorites, purchases] = await Promise.all([
           supabase.from("profiles")
-            .select("display_name, role, premium_status, premium_expires_at, avatar_url")
+            .select("display_name, username, role, premium_status, premium_expires_at, avatar_url")
             .eq("id", user.id).maybeSingle(),
           supabase.from("watch_history").select("episode_id", { count: "exact", head: true }),
           supabase.from("favorites").select("drama_id", { count: "exact", head: true }),
@@ -160,6 +161,7 @@ export default function Profile() {
               <span className="profile-eyebrow">AKUN DRAMAX</span>
               <h2>{profile?.display_name || "Pengguna DRAMAX"}</h2>
               <p><Mail size={14}/>{email}</p>
+              {profile?.username && <p><UserRound size={14}/>@{profile.username}</p>}
               <div className="profile-pills"><span><ShieldCheck size={13}/>{roleLabel}</span><span className={isPremium ? "premium-pill active" : "premium-pill"}><Crown size={13}/>{isOwner ? "Owner · Premium Lifetime" : isPremium ? "Premium aktif" : "Paket Free"}</span></div>
             </div>
             <button className="profile-edit-btn" onClick={() => { setName(profile?.display_name || ""); setEditOpen(true); }}><Edit3 size={15}/> Edit profil</button>

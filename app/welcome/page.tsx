@@ -16,7 +16,7 @@ const slides = [
 export default function WelcomePage() {
   const router = useRouter();
   const [slide, setSlide] = useState(0);
-  const [destination, setDestination] = useState<"choose" | null>(null);
+  const [destination, setDestination] = useState<"choose" | "register" | "login" | null>(null);
   const [holding, setHolding] = useState(false);
   const [complete, setComplete] = useState(false);
   const [returningUser, setReturningUser] = useState(false);

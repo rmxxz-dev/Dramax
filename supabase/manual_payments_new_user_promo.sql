@@ -5,16 +5,7 @@ alter table public.premium_packages
   add column if not exists promo_price bigint;
 
 -- Official package prices supplied by the DRAMAX owner.
-insert into public.premium_packages(name, price, promo_price, duration_days, is_active, sort_order)
-values
- ('Premium 1 Hari', 1000, 1000, 1, true, 1),
- ('Premium 7 Hari', 7000, 5000, 7, true, 2),
- ('Premium 30 Hari', 20000, 15000, 30, true, 3),
- ('Premium 90 Hari', 70000, 65000, 90, true, 4),
- ('Premium 180 Hari', 150000, 100000, 180, true, 5),
- ('Premium 365 Hari', 170000, 150000, 365, true, 6)
-on conflict do nothing;
-
+-- Existing package rows are updated below; insert only packages not already present.
 -- Update matching package rows rather than creating duplicates.
 update public.premium_packages p set
   price=v.normal_price, promo_price=v.promo_price,
@@ -29,6 +20,19 @@ from (values
  ('Premium 365 Hari',170000::bigint,150000::bigint,365,6)
 ) as v(name,normal_price,promo_price,days,sort_order)
 where p.name=v.name;
+
+-- Add any of the six official packages that do not already exist.
+insert into public.premium_packages(name,price,promo_price,duration_days,is_active,sort_order)
+select v.name,v.normal_price,v.promo_price,v.days,true,v.sort_order
+from (values
+ ('Premium 1 Hari',1000::bigint,1000::bigint,1,1),
+ ('Premium 7 Hari',7000::bigint,5000::bigint,7,2),
+ ('Premium 30 Hari',20000::bigint,15000::bigint,30,3),
+ ('Premium 90 Hari',70000::bigint,65000::bigint,90,4),
+ ('Premium 180 Hari',150000::bigint,100000::bigint,180,5),
+ ('Premium 365 Hari',170000::bigint,150000::bigint,365,6)
+) as v(name,normal_price,promo_price,days,sort_order)
+where not exists(select 1 from public.premium_packages p where p.name=v.name);
 
 -- Manual payments are enabled now; QRIS remains optional and can be uploaded later.
 update public.premium_settings

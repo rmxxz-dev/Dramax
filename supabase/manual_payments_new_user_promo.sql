@@ -34,6 +34,47 @@ from (values
 ) as v(name,normal_price,promo_price,days,sort_order)
 where not exists(select 1 from public.premium_packages p where p.name=v.name);
 
+-- Only accounts registered after this migration get the new-user promo.
+-- Existing accounts are intentionally not backfilled into this table.
+create table if not exists public.premium_new_user_promo_eligibility (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.premium_new_user_promo_eligibility enable row level security;
+
+create or replace function public.mark_new_user_promo_eligible()
+returns trigger
+language plpgsql
+security definer
+set search_path=public
+as $$
+begin
+  insert into public.premium_new_user_promo_eligibility(user_id)
+  values(new.id)
+  on conflict(user_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_promo_eligibility on auth.users;
+create trigger on_auth_user_created_promo_eligibility
+after insert on auth.users
+for each row execute function public.mark_new_user_promo_eligible();
+
+create or replace function public.can_use_new_user_promo()
+returns boolean
+language sql
+stable
+security definer
+set search_path=public
+as $$
+  select auth.uid() is not null
+    and exists(select 1 from public.premium_new_user_promo_eligibility e where e.user_id=auth.uid())
+    and not exists(select 1 from public.premium_orders o where o.user_id=auth.uid() and o.status='approved');
+$$;
+revoke all on function public.can_use_new_user_promo() from public;
+grant execute on function public.can_use_new_user_promo() to authenticated;
+
 -- Manual payments are enabled now; QRIS remains optional and can be uploaded later.
 update public.premium_settings
 set payments_enabled=true, updated_at=now()
@@ -63,8 +104,7 @@ begin
     where id=target_package_id and is_active=true;
   if not found then raise exception 'Paket tidak tersedia.'; end if;
 
-  select exists(select 1 from public.premium_orders
-    where user_id=auth.uid() and status='approved') into has_prior_purchase;
+  select not public.can_use_new_user_promo() into has_prior_purchase;
   select exists(select 1 from public.premium_orders
     where user_id=auth.uid() and status in ('awaiting_payment','pending')) into has_open_order;
   if has_open_order then

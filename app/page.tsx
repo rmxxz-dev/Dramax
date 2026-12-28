@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, Play, ChevronRight, Sparkles, Flame, Crown, Home, Compass, Heart, History, UserRound } from "lucide-react";
+import { Search, Play, ChevronRight, ChevronLeft, Sparkles, Flame, Crown, Home, Compass, Heart, History, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type PromoBanner = { id:string; title:string; subtitle:string; image_url:string|null; href:string; };
+type HomeSlide = { id:string; eyebrow:string; title:string; subtitle:string; image_url:string|null; href:string; cta:string; };
 
 type Drama = {
   id: string;
@@ -40,6 +41,8 @@ export default function HomePage() {
   const [catalogError, setCatalogError] = useState("");
   const [signedIn, setSignedIn] = useState(false);
   const [query, setQuery] = useState("");
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [touchStart, setTouchStart] = useState<number|null>(null);
 
   useEffect(() => {
     const sb = createClient();
@@ -84,6 +87,50 @@ export default function HomePage() {
     };
   }, []);
 
+  const slides = useMemo<HomeSlide[]>(() => {
+    const latest = catalog.slice(0, 5).map((drama) => ({
+      id: `latest-${drama.id}`,
+      eyebrow: "BARU DIRILIS",
+      title: drama.title,
+      subtitle: `${drama.country} · ${drama.episodes} episode tersedia · ${drama.genre.slice(0, 2).join(" / ") || "Drama"}`,
+      image_url: drama.image || null,
+      href: `/drama/${drama.id}`,
+      cta: "Tonton sekarang",
+    }));
+    const promotions = banners.map((banner) => ({
+      id: `promo-${banner.id}`,
+      eyebrow: "PROMO DRAMAX",
+      title: banner.title,
+      subtitle: banner.subtitle || "Temukan informasi dan penawaran terbaru dari DRAMAX.",
+      image_url: banner.image_url,
+      href: banner.href || "/premium",
+      cta: "Lihat selengkapnya",
+    }));
+    const premium: HomeSlide = {
+      id: "premium-payment",
+      eyebrow: "PREMIUM & PEMBAYARAN",
+      title: "Nikmati DRAMAX Premium",
+      subtitle: "Pilih paket Premium dan lihat informasi metode pembayaran yang tersedia.",
+      image_url: null,
+      href: "/premium",
+      cta: "Lihat paket Premium",
+    };
+    return [...latest, ...promotions, premium];
+  }, [catalog, banners]);
+
+  useEffect(() => {
+    if (activeSlide >= slides.length) setActiveSlide(0);
+    if (slides.length < 2) return;
+    const timer = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % slides.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [slides.length, activeSlide]);
+
+  function moveSlide(direction: number) {
+    setActiveSlide((current) => (current + direction + slides.length) % slides.length);
+  }
+
   const filtered = useMemo(() => catalog.filter((drama) => {
     const matchesCategory = category === "Semua" ||
       drama.country === category || drama.genre.includes(category);
@@ -116,7 +163,44 @@ export default function HomePage() {
         </div>
       </section>
 
-      {banners.length>0&&<section className="promo-banner-list">{banners.map(b=><Link key={b.id} href={b.href||"/premium"} className="promo-banner-card" style={b.image_url?{backgroundImage:`linear-gradient(90deg,rgba(9,8,15,.94),rgba(9,8,15,.45)),url("${b.image_url}")`}:{}}><div><span className="eyebrow">PROMO DRAMAX</span><h2>{b.title}</h2>{b.subtitle&&<p>{b.subtitle}</p>}</div><span className="promo-banner-cta">Lihat selengkapnya →</span></Link>)}</section>}
+      <section
+        className="home-carousel"
+        aria-label="Banner pilihan DRAMAX"
+        onTouchStart={(event) => setTouchStart(event.touches[0]?.clientX ?? null)}
+        onTouchEnd={(event) => {
+          if (touchStart === null) return;
+          const distance = (event.changedTouches[0]?.clientX ?? touchStart) - touchStart;
+          if (Math.abs(distance) > 45) moveSlide(distance < 0 ? 1 : -1);
+          setTouchStart(null);
+        }}
+      >
+        <div className="home-carousel-track">
+          {slides.map((slide, index) => (
+            <article
+              key={slide.id}
+              className={`home-carousel-slide ${index === activeSlide ? "is-active" : ""}`}
+              aria-hidden={index !== activeSlide}
+              style={slide.image_url
+                ? { backgroundImage: `linear-gradient(90deg,rgba(8,6,14,.96) 0%,rgba(8,6,14,.78) 48%,rgba(8,6,14,.2) 100%),url("${slide.image_url}")` }
+                : undefined}
+            >
+              <div className="home-carousel-copy">
+                <span className="eyebrow">{slide.eyebrow}</span>
+                <h2>{slide.title}</h2>
+                <p>{slide.subtitle}</p>
+                <Link className="primary" href={slide.href}>{slide.cta} <ChevronRight size={15} /></Link>
+              </div>
+            </article>
+          ))}
+        </div>
+        {slides.length > 1 && <>
+          <button type="button" className="home-carousel-arrow prev" aria-label="Banner sebelumnya" onClick={() => moveSlide(-1)}><ChevronLeft size={22}/></button>
+          <button type="button" className="home-carousel-arrow next" aria-label="Banner berikutnya" onClick={() => moveSlide(1)}><ChevronRight size={22}/></button>
+          <div className="home-carousel-dots" aria-label="Pilih banner">
+            {slides.map((slide, index) => <button key={slide.id} type="button" aria-label={`Buka banner ${index + 1}`} aria-current={index === activeSlide ? "true" : undefined} className={index === activeSlide ? "active" : ""} onClick={() => setActiveSlide(index)} />)}
+          </div>
+        </>}
+      </section>
 
       <section className="section" id="kategori">
         <div className="section-head">

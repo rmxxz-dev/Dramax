@@ -33,20 +33,6 @@ export default function LoginPage() {
     } finally { setBusy(false); }
   }
 
-  async function googleLogin() {
-    setBusy(true); setError(""); setMessage("");
-    try {
-      const { error } = await createClient().auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin + "/auth/callback" },
-      });
-      if (error) throw error;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Google login gagal.");
-      setBusy(false);
-    }
-  }
-
   async function forgotPassword() {
     if (!email) { setError("Masukkan email terlebih dahulu untuk menerima tautan reset password."); return; }
     setBusy(true); setError(""); setMessage("");
@@ -80,7 +66,6 @@ export default function LoginPage() {
         {mode === "login" && <button type="button" className="forgot" onClick={forgotPassword} disabled={busy}>Lupa password?</button>}
         <button className="loginbtn auth-submit" disabled={busy}>{busy ? "Memproses..." : mode === "login" ? "Masuk" : "Daftar sekarang"}</button>
       </form>
-      <button className="google-btn" type="button" onClick={googleLogin} disabled={busy}>Lanjutkan dengan Google</button>
       <div className="auth-switch">{mode === "login" ? "Belum punya akun? " : "Sudah punya akun? "}<button type="button" onClick={()=>{setMode(mode === "login" ? "register" : "login");setError("");setMessage("");}}>{mode === "login" ? "Daftar" : "Masuk"}</button></div>
       <p className="auth-sub" style={{fontSize:10,marginTop:25}}>Dengan melanjutkan, kamu menyetujui Syarat Layanan dan Kebijakan Privasi DRAMAX.</p>
     </div></section>

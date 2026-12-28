@@ -8,12 +8,12 @@ Next.js 15, React 19, TypeScript, Tailwind CSS, Supabase Auth/PostgreSQL, Vercel
 ## Setup
 1. Buat project Supabase dan jalankan seluruh file `supabase/schema.sql` melalui SQL Editor. Untuk project yang sudah pernah menjalankan versi lama, jalankan ulang seluruh file terbaru agar migrasi kolom email dan kontrol akun Owner ikut diterapkan.
 2. Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` di Vercel dan `.env.local`. Tambahkan `SUPABASE_SERVICE_ROLE_KEY` sebagai Environment Variable server-only di Vercel untuk endpoint login username. Jangan pernah memberi awalan `NEXT_PUBLIC_` pada service-role key atau menaruhnya di kode browser.
-3. Aktifkan Email provider dan Google provider pada Supabase Authentication.
+3. Aktifkan Email provider pada Supabase Authentication. Login Google tidak digunakan pada versi rilis ini.
 4. Tambahkan URL callback website `https://DOMAIN/auth/callback` dan URL reset password `https://DOMAIN/reset-password` pada daftar Redirect URLs Supabase.
 5. Jalankan `npm install`, `npm run build`, lalu `npm run dev`.
 
 ## Fitur aplikasi
-Autentikasi email/password, pendaftaran, Google OAuth, reset password, katalog, detail drama, pemutar HLS, favorit, riwayat, profil, serta dashboard pengelola untuk katalog dan episode. Dashboard Owner juga memiliki daftar akun, pengaturan role, dan aktivasi Premium manual melalui fungsi database yang dilindungi.
+Autentikasi email/password, pendaftaran dengan username, login menggunakan email atau username, reset password, katalog, detail drama, pemutar HLS, favorit, riwayat, profil, serta dashboard pengelola untuk katalog dan episode. Dashboard Owner juga memiliki daftar akun, pengaturan role, dan aktivasi Premium manual melalui fungsi database yang dilindungi.
 
 ## Owner dan hak akses
 Pendaftaran publik selalu membuat akun sebagai `member`; pengguna tidak dapat memilih role istimewa. Buat kedua akun Owner dengan pendaftaran normal dan verifikasi email. Setelah akun Owner pertama dipromosikan dengan aman dari Supabase SQL Editor oleh pemilik project, Owner pertama dapat membuka menu Pengguna dan mempromosikan akun kedua menjadi Owner. Kedua Owner memiliki hak yang setara; dashboard tidak mengizinkan penurunan role akun Owner. Jangan pernah membagikan password atau memasukkan secret ke repository.

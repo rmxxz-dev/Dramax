@@ -71,7 +71,7 @@ export default function SiteControlPage() {
           <button type="button" disabled={busy || !setting.is_online} onClick={() => void changeStatus(false)} className="site-off-button">{busy ? "Menyimpan..." : "Matikan Website"}</button>
           <button type="button" disabled={busy || setting.is_online} onClick={() => void changeStatus(true)} className="site-on-button">{busy ? "Menyimpan..." : "Nyalakan Website"}</button>
         </div>
-        <p className="site-control-note">Hanya Admin, Owner, dan Developer yang dapat mengubah status. Halaman login dan kontrol tetap tersedia untuk pengelola.</p>
+        <p className="site-control-note">Hanya Admin dan Owner yang dapat mengubah status. Halaman login dan kontrol tetap tersedia untuk pengelola.</p>
         {setting.updated_at && <small className="site-updated">Terakhir diperbarui: {new Date(setting.updated_at).toLocaleString("id-ID")}</small>}
       </>}
     </section>

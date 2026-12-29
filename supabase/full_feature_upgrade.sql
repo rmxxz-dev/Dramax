@@ -130,6 +130,31 @@ create policy "managers insert admin activity" on public.admin_activity_logs
   for insert to authenticated with check (public.is_content_manager());
 grant select, insert on public.admin_activity_logs to authenticated;
 
+-- Notifications are reused by the account center and mass-broadcast feature.
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null,
+  body text not null,
+  href text,
+  is_read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists notifications_user_created_idx
+  on public.notifications(user_id, created_at desc);
+alter table public.notifications enable row level security;
+drop policy if exists "notifications read own" on public.notifications;
+drop policy if exists "notifications owner insert" on public.notifications;
+drop policy if exists "notifications owner manage" on public.notifications;
+create policy "notifications read own" on public.notifications
+  for select to authenticated using (user_id = auth.uid() or public.is_platform_owner());
+create policy "notifications owner insert" on public.notifications
+  for insert to authenticated with check (public.is_platform_owner());
+create policy "notifications owner manage" on public.notifications
+  for all to authenticated using (public.is_platform_owner())
+  with check (public.is_platform_owner());
+grant select, insert, update, delete on public.notifications to authenticated;
+
 -- Secure mass notification RPC. Only platform Owners/Developers can broadcast.
 create or replace function public.owner_broadcast_notification(
   target_title text,

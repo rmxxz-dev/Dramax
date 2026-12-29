@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Clapperboard, Film, Sparkles, Crown, Fingerprint, CheckCircle2 } from "lucide-react";
 
 const slides = [
-  { tag: "SELAMAT DATANG", title: "Welcome to DRAMAX", text: "Dunia drama pendek penuh cerita seru dimulai dari sini.", icon: Clapperboard },
-  { tag: "CERITA TANPA BATAS", title: "Temukan drama favoritmu", text: "Jelajahi berbagai cerita menarik dan ikuti setiap episode yang bikin penasaran.", icon: Film },
-  { tag: "PILIH SESUKAMU", title: "Banyak genre untukmu", text: "Romantis, aksi, komedi, fantasi, misteri, dan masih banyak lagi.", icon: Sparkles },
-  { tag: "PENGALAMAN LEBIH", title: "Kenali DRAMAX Premium", text: "Lihat pilihan paket Premium untuk pengalaman menonton yang lebih lengkap.", icon: Crown },
-  { tag: "MULAI PETUALANGAN", title: "Gabung bersama DRAMAX", text: "Buat akun atau masuk untuk mulai menikmati cerita pilihanmu.", icon: Clapperboard },
+  { tag: "SELAMAT DATANG", title: "Welcome to DRAMAX", text: "Selamat datang di DRAMAX, tempat berbagai kisah seru dari banyak negara berkumpul. Siapkan dirimu untuk menemukan cerita baru, karakter menarik, dan momen yang akan membuatmu ingin terus menonton.", icon: Clapperboard },
+  { tag: "CERITA TANPA BATAS", title: "Temukan drama favoritmu", text: "Jelajahi koleksi drama pendek dengan alur cerita yang beragam. Ikuti setiap episode, temukan kisah yang paling kamu sukai, dan nikmati pengalaman menonton yang praktis kapan pun kamu punya waktu.", icon: Film },
+  { tag: "PILIH SESUKAMU", title: "Banyak genre untukmu", text: "Mulai dari romantis yang menghangatkan hati, aksi penuh ketegangan, komedi yang menghibur, hingga fantasi dan misteri yang bikin penasaran. Selalu ada cerita yang cocok dengan suasana hatimu.", icon: Sparkles },
+  { tag: "PENGALAMAN LEBIH", title: "Kenali DRAMAX Premium", text: "Ingin pengalaman menonton yang lebih lengkap? Kenali pilihan paket DRAMAX Premium dan temukan keuntungan yang tersedia. Informasi paket serta metode pembayaran dapat kamu lihat langsung di halaman Premium.", icon: Crown },
+  { tag: "MULAI PETUALANGAN", title: "Gabung bersama DRAMAX", text: "Perjalanan ceritamu dimulai di sini. Buat akun baru atau masuk ke akun yang sudah kamu miliki untuk menjelajahi katalog, menyimpan drama favorit, dan melanjutkan tontonanmu di DRAMAX.", icon: Clapperboard },
 ];
 
 export default function WelcomePage() {

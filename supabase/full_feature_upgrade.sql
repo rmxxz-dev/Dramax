@@ -1,4 +1,5 @@
 -- DRAMAX full feature upgrade (additive migration)
+begin;
 -- Run once in Supabase SQL Editor after the existing schema and Premium migrations.
 -- This migration is additive and preserves existing tables and data.
 
@@ -56,6 +57,8 @@ create index if not exists drama_reviews_drama_idx
 -- Compatibility with the original review UI/schema from feature_expansion.sql.
 -- Keep the existing review and is_visible columns while adding the newer aliases.
 alter table public.drama_reviews
+  add column if not exists review text not null default '',
+  add column if not exists is_visible boolean not null default true,
   add column if not exists review_text text,
   add column if not exists status text not null default 'published';
 update public.drama_reviews
@@ -84,7 +87,7 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = public
-as $
+as $$
 begin
   if tg_op = 'INSERT' and not public.is_content_manager() then
     new.is_visible := true;
@@ -96,7 +99,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists guard_dramax_review_moderation on public.drama_reviews;
 create trigger guard_dramax_review_moderation
 before insert or update on public.drama_reviews
@@ -267,7 +270,7 @@ create or replace function public.update_my_profile(
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare current_avatar text;
 begin
   if auth.uid() is null then
@@ -286,7 +289,7 @@ begin
       updated_at = now()
   where id = auth.uid();
 end;
-$;
+$$;
 revoke all on function public.update_my_profile(text,text) from public;
 grant execute on function public.update_my_profile(text,text) to authenticated;
 
@@ -320,3 +323,5 @@ create policy "profile avatars own delete" on storage.objects
   );
 
 -- Existing notification table is reused; do not replace its schema or policies.
+
+commit;

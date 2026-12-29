@@ -123,7 +123,7 @@ export default function SiteAvailabilityGate({ children }: { children: React.Rea
           <div className="maintenance-symbol">{message.symbol}</div>
           <span className="eyebrow">PEMBERITAHUAN LAYANAN</span>
           <h1>{message.title}</h1>
-          <p>{message.caption}</p>
+          <p>{reasonDetail || message.caption}</p>
           {setting?.reason && <div className="maintenance-reason"><small>STATUS LAYANAN</small><strong>{reasonDetail || reasonType}</strong></div>}
           <p className="maintenance-reassurance">{message.reassurance}</p>
           <button type="button" onClick={() => window.location.reload()}>Coba lagi</button>

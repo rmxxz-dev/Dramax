@@ -43,6 +43,7 @@ export default function HomePage() {
   const [banners, setBanners] = useState<PromoBanner[]>([]);
   const [announcements, setAnnouncements] = useState<SiteAnnouncement[]>([]);
   const [continueItems, setContinueItems] = useState<ContinueItem[]>([]);
+  const [preferredGenres, setPreferredGenres] = useState<string[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
   const [signedIn, setSignedIn] = useState(false);
@@ -62,6 +63,12 @@ export default function HomePage() {
         sb.from("watch_history").select("progress_seconds,completed,updated_at,episodes(id,episode_number,duration_seconds,drama(title,poster_url))")
           .eq("completed",false).order("updated_at",{ascending:false}).limit(8)
           .then(({data:history})=>{if(active)setContinueItems((history||[]) as unknown as ContinueItem[]);});
+        sb.from("favorites").select("drama(genre)").limit(60).then(({data:favorites})=>{
+          if(!active)return;
+          const counts:Record<string,number>={};
+          (favorites||[]).forEach((row:any)=>{(Array.isArray(row.drama?.genre)?row.drama.genre:[]).forEach((genre:string)=>{counts[genre]=(counts[genre]||0)+1;});});
+          setPreferredGenres(Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([genre])=>genre));
+        });
       }
     });
     const { data: authListener } = sb.auth.onAuthStateChange((_event, session) => {
@@ -148,7 +155,8 @@ export default function HomePage() {
   const filtered = useMemo(() => catalog.filter((drama) => {
     const matchesCategory = category === "Semua" ||
       drama.country === category || drama.genre.includes(category);
-    return matchesCategory && drama.title.toLowerCase().includes(query.toLowerCase());
+    const searchable = [drama.title, drama.country, ...drama.genre].join(" ").toLowerCase();
+    return matchesCategory && searchable.includes(query.trim().toLowerCase());
   }), [catalog, category, query]);
 
   return (
@@ -231,6 +239,11 @@ export default function HomePage() {
             <b>{ep.drama?.title||"Drama DRAMAX"}</b><small>Episode {ep.episode_number} · {Math.floor(item.progress_seconds/60)} menit ditonton</small>
           </Link>;
         })}</div>
+      </section>}
+
+      {recommendations.length>0 && <section className="section">
+        <div className="section-head"><div><h2><Sparkles size={18} color="#c084fc" style={{display:"inline",verticalAlign:"middle",marginRight:7}}/>Rekomendasi untukmu</h2><div className="section-sub">{preferredGenres.length?"Disesuaikan dari genre drama favoritmu.":"Pilihan drama terbaru dari DRAMAX."}</div></div></div>
+        <div className="poster-grid">{recommendations.map(drama=><Poster key={"recommended-"+drama.id} drama={drama}/>)}</div>
       </section>}
 
       <section className="section" id="kategori">

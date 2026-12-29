@@ -115,7 +115,7 @@ export default function HomePage() {
       eyebrow: "PREMIUM & PEMBAYARAN",
       title: "Nikmati DRAMAX Premium",
       subtitle: "Pilih paket Premium dan lihat informasi metode pembayaran yang tersedia.",
-      image_url: null,
+      image_url: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1800&q=90",
       href: "/premium",
       cta: "Lihat paket Premium",
     };

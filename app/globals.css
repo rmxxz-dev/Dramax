@@ -249,3 +249,5 @@
 .maintenance-reason small{color:#d49aab;font-size:9px;letter-spacing:1.5px;font-weight:800}.maintenance-reason strong{color:#f4dce4;font-size:13px;line-height:1.6}
 .maintenance-card button{margin-top:12px;background:#7848d8;padding:12px 22px}.maintenance-foot{display:block;margin-top:25px;color:#847b91;font-size:10px}
 @media(max-width:600px){.dramax-creator-watermark{right:8px;bottom:8px;font-size:9px;padding:6px 9px}.site-control-float{right:8px;bottom:42px;padding:10px 12px}.site-control-actions{grid-template-columns:1fr}.site-control-page{padding:18px 14px}}
+
+.payment-amount-warning{margin:12px 0 18px;padding:13px 14px;border:1px solid #8a5b24;border-radius:12px;background:rgba(126,78,25,.16);color:#f6d7a8;font-size:13px;line-height:1.55}.payment-amount-warning strong{display:block;margin-bottom:5px;color:#ffd28a}.payment-amount-warning p{margin:0;color:#e7d2b5}

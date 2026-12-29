@@ -6,12 +6,24 @@ import { createClient } from "@/lib/supabase/client";
 
 type SiteSetting = { id: number; is_online: boolean; reason: string; updated_at: string | null };
 
+const REASON_TEMPLATES: Record<string, string> = {
+  "Maintenance": "Mohon maaf atas ketidaknyamanannya. Kami sedang melakukan pemeliharaan rutin untuk menjaga kestabilan, keamanan, dan kenyamanan layanan DRAMAX.",
+  "Update": "Mohon maaf karena untuk sementara DRAMAX belum dapat diakses. Kami sedang menerapkan pembaruan terbaru untuk menghadirkan fitur dan pengalaman menonton yang lebih baik.",
+  "Perbaikan": "Mohon maaf atas gangguan yang terjadi. Kami sedang memperbaiki beberapa bagian website agar seluruh layanan DRAMAX dapat kembali berfungsi normal.",
+  "Sedang Ada Gangguan": "Mohon maaf atas ketidaknyamanannya. Saat ini DRAMAX sedang mengalami gangguan teknis dan tim kami sedang berupaya menangani masalah tersebut.",
+  "Peningkatan Sistem": "Mohon maaf karena layanan sementara tidak tersedia. Kami sedang meningkatkan sistem DRAMAX agar lebih stabil, cepat, dan responsif.",
+  "Pemeliharaan Server": "Mohon maaf atas ketidaknyamanannya. Kami sedang melakukan pemeriksaan dan pemeliharaan server untuk menjaga kelancaran akses DRAMAX.",
+  "Peningkatan Keamanan": "Demi keamanan akun dan kenyamanan pengguna, kami sedang melakukan peningkatan sistem keamanan. Mohon maaf atas ketidaknyamanan selama proses berlangsung.",
+  "Optimasi Performa": "Mohon maaf karena sementara waktu layanan belum dapat digunakan. Kami sedang mengoptimalkan performa website dan pemutaran video agar lebih lancar.",
+  "Kendala Jaringan": "Mohon maaf atas gangguan akses yang terjadi. Kami sedang menangani kendala jaringan agar pengguna dapat kembali mengakses DRAMAX dengan normal."
+};
+
 export default function SiteControlPage() {
   const [ready, setReady] = useState(false);
   const [allowed, setAllowed] = useState(false);
   const [setting, setSetting] = useState<SiteSetting | null>(null);
   const [reasonType, setReasonType] = useState("Maintenance");
-  const [reasonDetail, setReasonDetail] = useState("");
+  const [reasonDetail, setReasonDetail] = useState(REASON_TEMPLATES.Maintenance);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -35,7 +47,7 @@ export default function SiteControlPage() {
       const known = ["Maintenance", "Update", "Perbaikan", "Sedang Ada Gangguan", "Peningkatan Sistem", "Pemeliharaan Server", "Peningkatan Keamanan", "Optimasi Performa", "Kendala Jaringan"];
       const match = known.find((item) => saved === item || saved.startsWith(item + " — "));
       setReasonType(match || "Maintenance");
-      setReasonDetail(match ? saved.slice(match.length).replace(/^ — /, "") : saved);
+      setReasonDetail(match ? (saved.slice(match.length).replace(/^ — /, "") || REASON_TEMPLATES[match]) : saved);
     }
     else setError("Pengaturan belum dibuat. Jalankan SQL supabase/site_control.sql di Supabase.");
     setReady(true);
@@ -57,7 +69,7 @@ export default function SiteControlPage() {
       .eq("id", 1).select("id,is_online,reason,updated_at").single();
     setBusy(false);
     if (updateError || !data) { setError(updateError?.message || "Gagal menyimpan status website."); return; }
-    setSetting(data as SiteSetting); setReasonType("Maintenance"); setReasonDetail("");
+    setSetting(data as SiteSetting); setReasonType("Maintenance"); setReasonDetail(REASON_TEMPLATES.Maintenance);
     setNotice(isOnline ? "DRAMAX berhasil dinyalakan kembali." : "DRAMAX dimatikan untuk pengunjung.");
   }
 
@@ -75,7 +87,7 @@ export default function SiteControlPage() {
       {setting && <>
         <div className={"site-status " + (setting.is_online ? "online" : "offline")}><span className="site-status-dot" /><div><small>STATUS WEBSITE</small><strong>{setting.is_online ? "WEBSITE AKTIF" : "WEBSITE DIMATIKAN"}</strong></div></div>
         {!setting.is_online && <div className="site-current-reason"><small>ALASAN SAAT INI</small><p>{setting.reason || "Tidak ada keterangan."}</p></div>}
-        <div className="site-reason-label"><label htmlFor="site-reason-type">Alasan mematikan website</label><select id="site-reason-type" value={reasonType} onChange={e => setReasonType(e.target.value)}><option value="Maintenance">Maintenance</option><option value="Update">Update</option><option value="Perbaikan">Perbaikan</option><option value="Sedang Ada Gangguan">Sedang Ada Gangguan</option><option value="Peningkatan Sistem">Peningkatan Sistem</option><option value="Pemeliharaan Server">Pemeliharaan Server</option><option value="Peningkatan Keamanan">Peningkatan Keamanan</option><option value="Optimasi Performa">Optimasi Performa</option><option value="Kendala Jaringan">Kendala Jaringan</option></select><textarea rows={3} maxLength={400} value={reasonDetail} onChange={e => setReasonDetail(e.target.value)} placeholder="Tambahkan keterangan (opsional), misalnya: pembaruan sistem dan peningkatan keamanan." /></div>
+        <div className="site-reason-label"><label htmlFor="site-reason-type">Alasan mematikan website</label><select id="site-reason-type" value={reasonType} onChange={e => { const nextReason = e.target.value; setReasonType(nextReason); setReasonDetail(REASON_TEMPLATES[nextReason] || ""); }}><option value="Maintenance">Maintenance</option><option value="Update">Update</option><option value="Perbaikan">Perbaikan</option><option value="Sedang Ada Gangguan">Sedang Ada Gangguan</option><option value="Peningkatan Sistem">Peningkatan Sistem</option><option value="Pemeliharaan Server">Pemeliharaan Server</option><option value="Peningkatan Keamanan">Peningkatan Keamanan</option><option value="Optimasi Performa">Optimasi Performa</option><option value="Kendala Jaringan">Kendala Jaringan</option></select><textarea rows={3} maxLength={400} value={reasonDetail} onChange={e => setReasonDetail(e.target.value)} placeholder="Keterangan untuk pengunjung terisi otomatis dan bisa kamu edit." /></div>
         <div className="site-control-actions">
           <button type="button" disabled={busy || !setting.is_online} onClick={() => void changeStatus(false)} className="site-off-button">{busy ? "Menyimpan..." : "Matikan Website"}</button>
           <button type="button" disabled={busy || setting.is_online} onClick={() => void changeStatus(true)} className="site-on-button">{busy ? "Menyimpan..." : "Nyalakan Website"}</button>

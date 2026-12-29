@@ -19,6 +19,7 @@ type Drama = {
   genre: string[];
   episodes: number;
   image: string;
+  officialWatchUrl: string | null;
 };
 
 const categories = ["Semua", "China", "Korea", "Thailand", "Indonesia", "Animasi", "Action", "Romantis", "Komedi", "Petualangan", "Fantasi", "Sci-Fi", "Horor", "Misteri", "Thriller", "Keluarga", "Drama"];
@@ -31,7 +32,7 @@ function Poster({ drama }: { drama: Drama }) {
           {!drama.image && <span className="poster-placeholder">DRAMAX</span>}
         </div>
         <div className="poster-title">{drama.title}</div>
-        <div className="poster-meta">{drama.country} · {drama.episodes} Episode{drama.episodes === 1 ? "" : "s"} · {drama.genre.slice(0, 2).join(" / ") || "Drama"}</div>
+        <div className="poster-meta">{drama.country} · {drama.officialWatchUrl ? "Tonton di sumber resmi" : `${drama.episodes} Episode${drama.episodes === 1 ? "" : "s"}`} · {drama.genre.slice(0, 2).join(" / ") || "Drama"}</div>
       </Link>
     </article>
   );
@@ -82,7 +83,7 @@ export default function HomePage() {
     sb.from("release_schedule").select("id,title,description,scheduled_for,drama(title)").eq("status","scheduled").gte("scheduled_for",new Date().toISOString()).order("scheduled_for",{ascending:true}).limit(5).then(({data})=>{if(active)setUpcomingReleases((data||[]) as unknown as ReleaseItem[]);});
 
     sb.from("drama")
-      .select("id,title,country,genre,poster_url,episodes(count)")
+      .select("id,title,country,genre,poster_url,official_watch_url,episodes(count)")
       .eq("status", "published")
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
@@ -100,6 +101,7 @@ export default function HomePage() {
               ? item.episodes.reduce((total: number, row: { count?: number }) => total + (row.count || 0), 0)
               : 0,
             image: item.poster_url || "",
+            officialWatchUrl: item.official_watch_url || null,
           })));
         }
         setCatalogLoading(false);
@@ -116,7 +118,7 @@ export default function HomePage() {
       id: `latest-${drama.id}`,
       eyebrow: "BARU DIRILIS",
       title: drama.title,
-      subtitle: `${drama.country} · ${drama.episodes} episode tersedia · ${drama.genre.slice(0, 2).join(" / ") || "Drama"}`,
+      subtitle: `${drama.country} · ${drama.officialWatchUrl ? "Tersedia di sumber resmi" : `${drama.episodes} episode tersedia`} · ${drama.genre.slice(0, 2).join(" / ") || "Drama"}`,
       image_url: drama.image || null,
       href: `/drama/${drama.id}`,
       cta: "Tonton sekarang",

@@ -263,3 +263,58 @@
 .maintenance-reason small{font-size:10px;letter-spacing:1.8px;color:#d8b7ff}
 .maintenance-reason strong{font-size:16px;line-height:1.65;font-weight:850;color:#fff}
 .maintenance-reassurance{font-weight:650!important;color:#eee7f6!important}
+
+
+/* DRAMAX welcome refresh: cinematic background, lower controls, and more breathing room. */
+.welcome-screen{
+  background:
+    radial-gradient(ellipse at 50% 32%,rgba(100,62,190,.24),transparent 34%),
+    radial-gradient(ellipse at 8% 78%,rgba(27,104,173,.2),transparent 34%),
+    radial-gradient(ellipse at 92% 18%,rgba(126,57,179,.16),transparent 30%),
+    linear-gradient(145deg,#080711 0%,#100b20 48%,#071321 100%);
+}
+.welcome-screen:before,.welcome-screen:after{
+  content:'';position:absolute;z-index:-1;pointer-events:none;border-radius:50%;
+  border:1px solid rgba(174,145,255,.1);width:min(76vw,720px);aspect-ratio:1;
+  left:50%;top:43%;transform:translate(-50%,-50%);
+  box-shadow:0 0 0 42px rgba(160,125,255,.025),0 0 0 86px rgba(160,125,255,.018);
+}
+.welcome-screen:after{
+  width:min(54vw,510px);border-color:rgba(94,178,255,.1);
+  box-shadow:0 0 80px rgba(95,91,220,.08),inset 0 0 90px rgba(91,75,190,.07);
+}
+.welcome-glow{opacity:.3;filter:blur(90px)}
+.welcome-content{margin:auto;min-height:0;padding:clamp(32px,7vh,76px) 0 0}
+.welcome-art{margin-bottom:clamp(30px,5vh,48px)}
+.welcome-icon{box-shadow:0 0 85px rgba(111,75,255,.3),inset 0 0 42px rgba(110,90,255,.17)}
+.welcome-copy{max-width:700px;padding:0 12px}
+.welcome-copy h1{max-width:680px}
+.welcome-copy p{max-width:610px;font-size:clamp(14px,1.6vw,16px);line-height:1.95;color:#c7c2d7}
+.welcome-controls{margin-top:clamp(48px,8vh,82px)}
+.welcome-dots{margin-bottom:clamp(30px,5vh,48px)}
+.welcome-actions{padding:0 4px}
+.welcome-skip,.welcome-next{min-height:48px}
+.welcome-footer{margin-top:auto;padding-top:34px}
+.fingerprint-content{padding:clamp(30px,6vh,65px) 0 0}
+.fingerprint-content>p{max-width:560px;line-height:1.9}
+.fingerprint-scan{margin-top:clamp(42px,7vh,70px)}
+.fingerprint-disclaimer{line-height:1.8}
+@media(max-width:600px){
+  .welcome-screen{padding:20px 20px 16px}
+  .welcome-screen:before{width:115vw;top:43%}
+  .welcome-screen:after{width:82vw;top:43%}
+  .welcome-content{padding:clamp(30px,5vh,48px) 0 0}
+  .welcome-art{width:190px;height:190px;margin-bottom:clamp(34px,5vh,52px)}
+  .welcome-copy{padding:0 2px}
+  .welcome-copy h1{font-size:clamp(30px,8vw,38px);line-height:1.12;margin:15px 0}
+  .welcome-copy p{font-size:14px;line-height:1.9;max-width:520px}
+  .welcome-controls{margin-top:clamp(55px,9vh,90px)}
+  .welcome-dots{margin-bottom:clamp(34px,6vh,54px)}
+  .welcome-actions{padding:0 1px}
+  .welcome-skip{padding:12px 5px}
+  .welcome-next{padding:15px 20px;min-height:52px}
+  .welcome-footer{padding-top:30px}
+  .fingerprint-content{padding:22px 0 0}
+  .fingerprint-back{margin-bottom:clamp(32px,5vh,50px)}
+  .fingerprint-scan{margin:clamp(45px,8vh,70px) 0 20px}
+}

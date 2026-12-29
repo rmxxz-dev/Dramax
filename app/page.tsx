@@ -7,6 +7,7 @@ import { Search, Play, ChevronRight, ChevronLeft, Sparkles, Flame, Crown, Home, 
 import { createClient } from "@/lib/supabase/client";
 
 type PromoBanner = { id:string; title:string; subtitle:string; image_url:string|null; href:string; };
+type SiteAnnouncement = { id:string; title:string; body:string; href:string|null; };
 type HomeSlide = { id:string; eyebrow:string; title:string; subtitle:string; image_url:string|null; href:string; cta:string; };
 
 type Drama = {
@@ -39,6 +40,7 @@ export default function HomePage() {
   const [category, setCategory] = useState("Semua");
   const [catalog, setCatalog] = useState<Drama[]>([]);
   const [banners, setBanners] = useState<PromoBanner[]>([]);
+  const [announcements, setAnnouncements] = useState<SiteAnnouncement[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
   const [signedIn, setSignedIn] = useState(false);
@@ -60,6 +62,7 @@ export default function HomePage() {
     });
 
     sb.from("promo_banners").select("id,title,subtitle,image_url,href").eq("is_active",true).order("sort_order").then(({data})=>{if(active)setBanners((data||[]) as PromoBanner[]);});
+    sb.from("site_announcements").select("id,title,body,href").eq("is_active",true).order("created_at",{ascending:false}).limit(3).then(({data})=>{if(active)setAnnouncements((data||[]) as SiteAnnouncement[]);});
 
     sb.from("drama")
       .select("id,title,country,genre,poster_url,episodes(count)")
@@ -156,6 +159,10 @@ export default function HomePage() {
         <label className="searchbox"><Search size={15} color="#a9a1b5" /><input aria-label="Cari drama" placeholder="Cari drama..." value={query} onChange={event => setQuery(event.target.value)} /></label>
         <Link href={signedIn ? "/profile" : "/login"}><button className="loginbtn">{signedIn ? "Profil Saya" : "Masuk"}</button></Link>
       </header>
+
+      {announcements.length>0 && <section className="site-announcement-strip" aria-label="Pengumuman DRAMAX">
+        {announcements.map(item=><article key={item.id}><span className="site-announcement-mark">INFO</span><div><b>{item.title}</b><p>{item.body}</p></div>{item.href&&<Link href={item.href}>Lihat <ChevronRight size={13}/></Link>}</article>)}
+      </section>}
 
       <section className="hero">
         <div className="hero-content">

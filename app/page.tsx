@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Search, Play, ChevronRight, ChevronLeft, Sparkles, Flame, Crown, Home, Compass, Heart, History, UserRound } from "lucide-react";
+import { Search, Play, ChevronRight, ChevronLeft, Sparkles, Flame, Crown, Home, Compass, Heart, History, UserRound, Clapperboard } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type PromoBanner = { id:string; title:string; subtitle:string; image_url:string|null; href:string; };

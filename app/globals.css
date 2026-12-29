@@ -362,3 +362,12 @@
 .drx-verify-person{display:flex;align-items:center;gap:14px;padding:22px 0;border-bottom:1px solid #ffffff18}.drx-verify-person img,.drx-verify-person>span{width:58px;height:58px;border-radius:15px;object-fit:cover;background:#392653;display:grid;place-items:center;font-size:24px;font-weight:800}.drx-verify-person div{display:grid;gap:6px}.drx-verify-person small{color:#aaa0b8}
 .drx-verify-details{display:grid;gap:14px;margin:20px 0}.drx-verify-details div{display:flex;justify-content:space-between;gap:12px}.drx-verify-details dt{color:#9f96aa;font-size:12px}.drx-verify-details dd{margin:0;text-align:right;font-size:12px;font-weight:700}.drx-verify-note{display:flex;align-items:center;justify-content:center;gap:7px;color:#aaa0b8;font-size:11px;margin:20px 0 0}
 @media(max-width:600px){.drx-verify-panel{padding:18px}.drx-verify-details div{align-items:flex-start}.drx-verify-details dd{max-width:58%}}
+
+
+/* DRAMAX homepage announcement ribbon */
+.site-announcement-strip{width:calc(100% - clamp(36px,10vw,152px));max-width:1400px;margin:18px auto 0;display:grid;gap:9px}
+.site-announcement-strip article{display:flex;align-items:center;gap:13px;padding:12px 15px;border:1px solid rgba(190,130,255,.2);border-radius:13px;background:linear-gradient(100deg,rgba(117,44,178,.16),rgba(20,16,29,.9))}
+.site-announcement-mark{flex:0 0 auto;padding:5px 8px;border-radius:6px;background:#6d35a0;color:#f6eaff;font-size:8px;font-weight:900;letter-spacing:.12em}
+.site-announcement-strip article>div{min-width:0;flex:1}.site-announcement-strip b{font-size:12px}.site-announcement-strip p{margin:3px 0 0;color:#aaa2b7;font-size:11px;line-height:1.5}
+.site-announcement-strip a{display:inline-flex;align-items:center;gap:3px;color:#d5a4ff;text-decoration:none;font-size:11px;white-space:nowrap}
+@media(max-width:680px){.site-announcement-strip{width:calc(100% - 28px);margin-top:12px}.site-announcement-strip article{gap:9px;padding:10px}.site-announcement-strip p{font-size:10px}}

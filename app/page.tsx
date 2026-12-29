@@ -159,6 +159,14 @@ export default function HomePage() {
     return matchesCategory && searchable.includes(query.trim().toLowerCase());
   }), [catalog, category, query]);
 
+  const recommendations = useMemo(() => {
+    const ranked = catalog.map(drama => ({
+      drama,
+      score: preferredGenres.reduce((total, genre) => total + (drama.genre.includes(genre) ? 1 : 0), 0)
+    }));
+    return ranked.sort((a,b)=>b.score-a.score).slice(0,6).map(item=>item.drama);
+  }, [catalog, preferredGenres]);
+
   return (
     <main className="shell">
       <header className="topbar">

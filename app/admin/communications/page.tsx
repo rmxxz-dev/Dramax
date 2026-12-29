@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { ArrowLeft, BellRing, CalendarClock, Megaphone, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -61,7 +62,9 @@ export default function CommunicationsAdminPage() {
   }, []);
 
   async function logAction(action:string,targetType:string,details:Record<string,unknown>={}) {
-    await createClient().from("admin_activity_logs").insert({action,target_type:targetType,details});
+    const sb = createClient();
+    const {data:{user}} = await sb.auth.getUser();
+    await sb.from("admin_activity_logs").insert({actor_id:user?.id,action,target_type:targetType,details});
   }
 
   async function sendBroadcast(event:FormEvent) {

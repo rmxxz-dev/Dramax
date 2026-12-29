@@ -49,6 +49,17 @@ create table if not exists public.drama_reviews (
 );
 create index if not exists drama_reviews_drama_idx
   on public.drama_reviews(drama_id, created_at desc);
+-- Compatibility with the original review UI/schema from feature_expansion.sql.
+-- Keep the existing review and is_visible columns while adding the newer aliases.
+alter table public.drama_reviews
+  add column if not exists review_text text,
+  add column if not exists status text not null default 'published';
+update public.drama_reviews
+set review_text = review
+where review_text is null and review is not null;
+update public.drama_reviews
+set status = case when is_visible then 'published' else 'hidden' end
+where status is distinct from case when is_visible then 'published' else 'hidden' end;
 alter table public.drama_reviews enable row level security;
 drop policy if exists "reviews published readable" on public.drama_reviews;
 drop policy if exists "reviews own insert" on public.drama_reviews;

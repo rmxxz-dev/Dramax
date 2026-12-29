@@ -227,12 +227,7 @@ as $$
     p.premium_expires_at,
     p.member_since,
     p.avatar_url,
-    case
-      when p.role in ('owner','developer') then 'active'
-      when p.premium_status = 'active'
-       and (p.premium_expires_at is null or p.premium_expires_at > now()) then 'active'
-      else 'inactive'
-    end
+    'active'
   from public.profiles p
   where p.member_number = upper(trim(target_member_number))
   limit 1;

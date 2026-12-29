@@ -251,3 +251,15 @@
 @media(max-width:600px){.dramax-creator-watermark{right:8px;bottom:8px;font-size:9px;padding:6px 9px}.site-control-float{right:8px;bottom:42px;padding:10px 12px}.site-control-actions{grid-template-columns:1fr}.site-control-page{padding:18px 14px}}
 
 .payment-amount-warning{margin:12px 0 18px;padding:13px 14px;border:1px solid #8a5b24;border-radius:12px;background:rgba(126,78,25,.16);color:#f6d7a8;font-size:13px;line-height:1.55}.payment-amount-warning strong{display:block;margin-bottom:5px;color:#ffd28a}.payment-amount-warning p{margin:0;color:#e7d2b5}
+
+
+/* Clearer maintenance controls and visitor notice */
+.site-reason-label select{width:100%;min-height:54px;padding:13px 15px;border:1px solid #554267;border-radius:12px;background:#171321;color:#fff;font:inherit;font-size:14px;font-weight:750;outline:none;color-scheme:dark}
+.site-reason-label select:focus,.site-reason-label textarea:focus{border-color:#a879ff;box-shadow:0 0 0 3px rgba(168,121,255,.14)}
+.site-reason-label textarea{min-height:82px;font-size:13px;font-weight:500}
+.maintenance-card h1{font-weight:900;letter-spacing:-1.2px;color:#fff}
+.maintenance-card>p{font-size:15px;line-height:1.85;color:#d0c8dc;font-weight:500}
+.maintenance-reason{text-align:left;padding:18px 19px;border-color:#76508a;background:linear-gradient(135deg,rgba(91,49,116,.34),rgba(40,23,45,.9))}
+.maintenance-reason small{font-size:10px;letter-spacing:1.8px;color:#d8b7ff}
+.maintenance-reason strong{font-size:16px;line-height:1.65;font-weight:850;color:#fff}
+.maintenance-reassurance{font-weight:650!important;color:#eee7f6!important}

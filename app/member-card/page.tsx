@@ -28,9 +28,11 @@ export default function MemberCardPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [showBack, setShowBack] = useState(false);
+  const [origin, setOrigin] = useState("");
 
   useEffect(() => {
     let active = true;
+    setOrigin(window.location.origin);
     (async () => {
       const sb = createClient();
       const { data: { user } } = await sb.auth.getUser();
@@ -54,9 +56,7 @@ export default function MemberCardPage() {
   const tier = isOwner ? "OWNER" : isActive ? "PREMIUM MEMBER" : "DRAMAX MEMBER";
   const status = isActive ? "ACTIVE MEMBER" : "STANDARD MEMBER";
   const memberNo = profile?.member_number || "DRX-PENDING";
-  const verifyUrl = typeof window !== "undefined"
-    ? window.location.origin + "/member-card/verify/" + encodeURIComponent(memberNo)
-    : "";
+  const verifyUrl = origin ? origin + "/member-card/verify/" + encodeURIComponent(memberNo) : "";
 
   const initials = useMemo(() => (profile?.display_name || email.split("@")[0] || "D").slice(0, 1).toUpperCase(), [profile?.display_name, email]);
 

@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type PromoBanner = { id:string; title:string; subtitle:string; image_url:string|null; href:string; };
 type SiteAnnouncement = { id:string; title:string; body:string; href:string|null; };
+type ContinueItem = { progress_seconds:number; completed:boolean; updated_at:string; episodes:{id:string;episode_number:number;duration_seconds:number|null;drama:{title:string;poster_url:string|null}|null}|null };
 type HomeSlide = { id:string; eyebrow:string; title:string; subtitle:string; image_url:string|null; href:string; cta:string; };
 
 type Drama = {
@@ -41,6 +42,7 @@ export default function HomePage() {
   const [catalog, setCatalog] = useState<Drama[]>([]);
   const [banners, setBanners] = useState<PromoBanner[]>([]);
   const [announcements, setAnnouncements] = useState<SiteAnnouncement[]>([]);
+  const [continueItems, setContinueItems] = useState<ContinueItem[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
   const [signedIn, setSignedIn] = useState(false);
@@ -56,6 +58,11 @@ export default function HomePage() {
       if (!active) return;
       setSignedIn(Boolean(data.session));
       if (!data.session) router.replace("/welcome");
+      else {
+        sb.from("watch_history").select("progress_seconds,completed,updated_at,episodes(id,episode_number,duration_seconds,drama(title,poster_url))")
+          .eq("completed",false).order("updated_at",{ascending:false}).limit(8)
+          .then(({data:history})=>{if(active)setContinueItems((history||[]) as unknown as ContinueItem[]);});
+      }
     });
     const { data: authListener } = sb.auth.onAuthStateChange((_event, session) => {
       if (active) setSignedIn(Boolean(session));
@@ -212,6 +219,19 @@ export default function HomePage() {
           </div>
         </>}
       </section>
+
+      {continueItems.length>0 && <section className="section continue-watching-section">
+        <div className="section-head"><div><h2><Play size={18} color="#c084fc" style={{display:"inline",verticalAlign:"middle",marginRight:7}}/>Lanjutkan Menonton</h2><div className="section-sub">Lanjutkan episode dari progres terakhir kamu.</div></div><Link className="textlink" href="/history">Semua riwayat <ChevronRight size={13}/></Link></div>
+        <div className="continue-watching-grid">{continueItems.filter(item=>item.episodes).map(item=>{
+          const ep=item.episodes!;
+          const duration=ep.duration_seconds||0;
+          const percent=duration>0?Math.min(100,Math.round(item.progress_seconds/duration*100)):0;
+          return <Link href={"/watch/"+ep.id} className="continue-watching-card" key={ep.id}>
+            <div className="continue-watching-art" style={{backgroundImage:ep.drama?.poster_url ? "url(\""+ep.drama.poster_url+"\")" : "none"}}><span><Play size={18} fill="currentColor"/></span><i style={{width:percent+"%"}}/></div>
+            <b>{ep.drama?.title||"Drama DRAMAX"}</b><small>Episode {ep.episode_number} · {Math.floor(item.progress_seconds/60)} menit ditonton</small>
+          </Link>;
+        })}</div>
+      </section>}
 
       <section className="section" id="kategori">
         <div className="section-head">

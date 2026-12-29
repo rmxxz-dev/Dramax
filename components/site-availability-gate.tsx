@@ -49,10 +49,11 @@ export default function SiteAvailabilityGate({ children }: { children: React.Rea
         <section className="maintenance-card">
           <div className="maintenance-mark">DRA<span>MAX</span></div>
           <div className="maintenance-symbol">⚙</div>
-          <span className="eyebrow">INFORMASI LAYANAN</span>
-          <h1>DRAMAX sedang istirahat sebentar.</h1>
-          <p>Kami sedang melakukan pemeliharaan agar pengalaman menontonmu semakin baik. Silakan kembali beberapa saat lagi.</p>
-          {setting?.reason && <div className="maintenance-reason"><small>ALASAN</small><strong>{setting.reason}</strong></div>}
+          <span className="eyebrow">PEMBERITAHUAN LAYANAN</span>
+          <h1>DRAMAX sedang dalam pemeliharaan.</h1>
+          <p>Saat ini layanan DRAMAX belum dapat diakses sementara waktu. Tim kami sedang menangani proses berikut agar website dapat kembali berjalan dengan baik.</p>
+          {setting?.reason && <div className="maintenance-reason"><small>STATUS LAYANAN</small><strong>{setting.reason}</strong></div>}
+          <p className="maintenance-reassurance">Silakan kunjungi kembali beberapa saat lagi. Terima kasih atas pengertian dan kesabaranmu.</p>
           <button type="button" onClick={() => window.location.reload()}>Coba lagi</button>
           <small className="maintenance-foot">Terima kasih sudah menunggu · DRAMAX</small>
         </section>

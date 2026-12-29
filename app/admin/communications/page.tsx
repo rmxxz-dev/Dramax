@@ -136,7 +136,7 @@ export default function CommunicationsAdminPage() {
     <aside className="admin-sidebar">
       <Link href="/" className="auth-logo">DRA<span>MAX</span></Link><small>OWNER CENTER</small>
       <Link className="admin-side-link" href="/admin"><ArrowLeft size={15}/> Dashboard utama</Link>
-      <Link className="admin-side-link" href="/admin/reports">Laporan konten</Link>
+      <Link className="admin-side-link" href="/admin/reviews">Moderasi ulasan</Link><Link className="admin-side-link" href="/admin/reports">Laporan konten</Link>
       <Link className="admin-side-link" href="/admin/banners">Banner promosi</Link>
       <Link className="admin-side-link" href="/admin/transactions">Transaksi Premium</Link>
     </aside>

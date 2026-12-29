@@ -12,6 +12,10 @@ update public.profiles
 set member_number = 'DRX-' || lpad(nextval('public.dramax_member_number_seq')::text, 6, '0')
 where member_number is null;
 
+update public.profiles
+set member_since = created_at
+where created_at is not null;
+
 create unique index if not exists profiles_member_number_unique
   on public.profiles(member_number);
 
@@ -66,7 +70,7 @@ drop policy if exists "reviews own insert" on public.drama_reviews;
 drop policy if exists "reviews own update" on public.drama_reviews;
 drop policy if exists "reviews manager manage" on public.drama_reviews;
 create policy "reviews published readable" on public.drama_reviews
-  for select using (status = 'published' or user_id = auth.uid() or public.is_content_manager());
+  for select using (is_visible or user_id = auth.uid() or public.is_content_manager());
 create policy "reviews own insert" on public.drama_reviews
   for insert to authenticated with check (user_id = auth.uid());
 create policy "reviews own update" on public.drama_reviews

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Clapperboard, Film, Sparkles, Crown, Fingerprint, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clapperboard, Film, Sparkles, Crown, Fingerprint, CheckCircle2, LoaderCircle } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 const slides = [
   { tag: "SELAMAT DATANG", title: "Welcome to DRAMAX", text: "Selamat datang di DRAMAX, tempat berbagai kisah seru dari banyak negara berkumpul. Siapkan dirimu untuk menemukan cerita baru, karakter menarik, dan momen yang akan membuatmu ingin terus menonton.", icon: Clapperboard },
@@ -20,14 +21,36 @@ export default function WelcomePage() {
   const [holding, setHolding] = useState(false);
   const [complete, setComplete] = useState(false);
   const [returningUser, setReturningUser] = useState(false);
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+  const [countdown, setCountdown] = useState(5);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    let active = true;
+    createClient().auth.getSession().then(({ data, error }) => {
+      if (active) setAuthenticated(!error && Boolean(data.session));
+    }).catch(() => { if (active) setAuthenticated(false); });
     if (window.localStorage.getItem("dramax_welcome_seen") === "1") {
       setReturningUser(true);
       setDestination("choose");
     }
+    return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!complete || authenticated !== true) return;
+    const deadline = Date.now() + 5000;
+    setCountdown(5);
+    const interval = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setCountdown(remaining);
+      if (remaining <= 0) {
+        window.clearInterval(interval);
+        router.replace("/");
+      }
+    }, 200);
+    return () => window.clearInterval(interval);
+  }, [complete, authenticated, router]);
 
   function startHold(event: React.PointerEvent<HTMLButtonElement>) {
     if (complete || holding) return;
@@ -87,7 +110,7 @@ export default function WelcomePage() {
           <button className="fingerprint-back" onClick={() => { setDestination(null); setComplete(false); }}><ArrowLeft size={16} /> Kembali</button>
           <span className="welcome-kicker">DRAMAX FINGERPRINT EXPERIENCE</span>
           <h1>{complete ? "Siap melanjutkan!" : returningUser ? "Selamat datang kembali" : "Sentuh untuk melanjutkan"}</h1>
-          <p>{complete ? "Terima kasih! Kamu bisa melanjutkan ke halaman akun." : returningUser ? "Senang melihatmu lagi di DRAMAX. Tekan dan tahan sidik jari untuk melanjutkan." : "Tekan dan tahan gambar sidik jari menggunakan jempol atau jari lainnya."}</p>
+          <p>{complete ? authenticated === true ? "Verifikasi berhasil. Kamu akan langsung diarahkan ke beranda DRAMAX." : "Verifikasi berhasil. Silakan pilih untuk melanjutkan." : returningUser ? "Senang melihatmu lagi di DRAMAX. Tekan dan tahan sidik jari untuk melanjutkan." : "Tekan dan tahan gambar sidik jari menggunakan jempol atau jari lainnya."}</p>
           <button
             type="button"
             className={"fingerprint-scan " + (holding ? "is-scanning" : "") + (complete ? " is-complete" : "")}
@@ -102,7 +125,7 @@ export default function WelcomePage() {
           </button>
           <div className="fingerprint-hint">{complete ? "VERIFIKASI ANIMASI BERHASIL" : holding ? "TAHAN TERUS..." : "TEKAN & TAHAN DI SINI"}</div>
           <div className="fingerprint-disclaimer">Informasi: Ini hanya animasi interaktif untuk hiburan. DRAMAX tidak memindai, membaca, atau menyimpan sidik jari maupun data biometrik asli.</div>
-          {complete && <div className="fingerprint-choice"><button className="welcome-next fingerprint-finish" onClick={() => finish("register")}>Daftar <ArrowRight size={17} /></button><button className="welcome-next fingerprint-finish fingerprint-login" onClick={() => finish("login")}>Login <ArrowRight size={17} /></button></div>}
+          {complete && authenticated === true && <div className="fingerprint-auto-redirect"><LoaderCircle size={17} className="fingerprint-countdown-spinner" /><span>Tunggu, sedang memuat beranda...</span><strong>{countdown} detik</strong></div>}{complete && authenticated === false && <div className="fingerprint-choice"><button className="welcome-next fingerprint-finish" onClick={() => finish("register")}>Daftar <ArrowRight size={17} /></button><button className="welcome-next fingerprint-finish fingerprint-login" onClick={() => finish("login")}>Login <ArrowRight size={17} /></button></div>}{complete && authenticated === null && <div className="fingerprint-auto-redirect"><LoaderCircle size={17} className="fingerprint-countdown-spinner" /><span>Memeriksa sesi akun...</span></div>}
         </section>
       )}
       <footer className="welcome-footer">© 2026 DRAMAX · Cerita yang bikin ketagihan.</footer>

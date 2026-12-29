@@ -10,7 +10,8 @@ export default function SiteControlPage() {
   const [ready, setReady] = useState(false);
   const [allowed, setAllowed] = useState(false);
   const [setting, setSetting] = useState<SiteSetting | null>(null);
-  const [reason, setReason] = useState("");
+  const [reasonType, setReasonType] = useState("Maintenance");
+  const [reasonDetail, setReasonDetail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -28,7 +29,14 @@ export default function SiteControlPage() {
     setAllowed(true);
     const { data, error: readError } = await sb.from("site_control").select("id,is_online,reason,updated_at").eq("id", 1).maybeSingle();
     if (readError) setError("Tabel kontrol belum tersedia. Jalankan SQL supabase/site_control.sql. " + readError.message);
-    else if (data) { setSetting(data as SiteSetting); setReason(data.reason || ""); }
+    else if (data) {
+      setSetting(data as SiteSetting);
+      const saved = data.reason || "";
+      const known = ["Maintenance", "Update", "Perbaikan", "Sedang Ada Gangguan"];
+      const match = known.find((item) => saved === item || saved.startsWith(item + " — "));
+      setReasonType(match || "Maintenance");
+      setReasonDetail(match ? saved.slice(match.length).replace(/^ — /, "") : saved);
+    }
     else setError("Pengaturan belum dibuat. Jalankan SQL supabase/site_control.sql di Supabase.");
     setReady(true);
   }
@@ -37,18 +45,19 @@ export default function SiteControlPage() {
 
   async function changeStatus(isOnline: boolean) {
     if (!setting) return;
-    if (!isOnline && !reason.trim()) { setError("Isi alasan sebelum mematikan website."); return; }
+    const fullReason = [reasonType, reasonDetail.trim()].filter(Boolean).join(" — ");
+    if (!isOnline && !reasonType) { setError("Pilih alasan sebelum mematikan website."); return; }
     const promptText = isOnline ? "Nyalakan kembali DRAMAX untuk semua pengunjung?" : "Matikan DRAMAX dan tampilkan halaman maintenance kepada pengunjung?";
     if (!window.confirm(promptText)) return;
     setBusy(true); setError(""); setNotice("");
     const sb = createClient();
     const { data: { user } } = await sb.auth.getUser();
     const { data, error: updateError } = await sb.from("site_control")
-      .update({ is_online: isOnline, reason: isOnline ? "" : reason.trim(), updated_at: new Date().toISOString(), updated_by: user?.id ?? null })
+      .update({ is_online: isOnline, reason: isOnline ? "" : fullReason, updated_at: new Date().toISOString(), updated_by: user?.id ?? null })
       .eq("id", 1).select("id,is_online,reason,updated_at").single();
     setBusy(false);
     if (updateError || !data) { setError(updateError?.message || "Gagal menyimpan status website."); return; }
-    setSetting(data as SiteSetting); setReason(data.reason || "");
+    setSetting(data as SiteSetting); setReasonType("Maintenance"); setReasonDetail("");
     setNotice(isOnline ? "DRAMAX berhasil dinyalakan kembali." : "DRAMAX dimatikan untuk pengunjung.");
   }
 
@@ -66,7 +75,7 @@ export default function SiteControlPage() {
       {setting && <>
         <div className={"site-status " + (setting.is_online ? "online" : "offline")}><span className="site-status-dot" /><div><small>STATUS WEBSITE</small><strong>{setting.is_online ? "WEBSITE AKTIF" : "WEBSITE DIMATIKAN"}</strong></div></div>
         {!setting.is_online && <div className="site-current-reason"><small>ALASAN SAAT INI</small><p>{setting.reason || "Tidak ada keterangan."}</p></div>}
-        <label className="site-reason-label">Alasan mematikan website<textarea rows={4} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} placeholder="Contoh: DRAMAX sedang maintenance untuk pembaruan sistem." /></label>
+        <div className="site-reason-label"><label htmlFor="site-reason-type">Alasan mematikan website</label><select id="site-reason-type" value={reasonType} onChange={e => setReasonType(e.target.value)}><option value="Maintenance">Maintenance</option><option value="Update">Update</option><option value="Perbaikan">Perbaikan</option><option value="Sedang Ada Gangguan">Sedang Ada Gangguan</option></select><textarea rows={3} maxLength={400} value={reasonDetail} onChange={e => setReasonDetail(e.target.value)} placeholder="Tambahkan keterangan (opsional), misalnya: pembaruan sistem dan peningkatan keamanan." /></div>
         <div className="site-control-actions">
           <button type="button" disabled={busy || !setting.is_online} onClick={() => void changeStatus(false)} className="site-off-button">{busy ? "Menyimpan..." : "Matikan Website"}</button>
           <button type="button" disabled={busy || setting.is_online} onClick={() => void changeStatus(true)} className="site-on-button">{busy ? "Menyimpan..." : "Nyalakan Website"}</button>

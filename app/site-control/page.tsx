@@ -32,7 +32,7 @@ export default function SiteControlPage() {
     else if (data) {
       setSetting(data as SiteSetting);
       const saved = data.reason || "";
-      const known = ["Maintenance", "Update", "Perbaikan", "Sedang Ada Gangguan"];
+      const known = ["Maintenance", "Update", "Perbaikan", "Sedang Ada Gangguan", "Lainnya"];
       const match = known.find((item) => saved === item || saved.startsWith(item + " — "));
       setReasonType(match || "Maintenance");
       setReasonDetail(match ? saved.slice(match.length).replace(/^ — /, "") : saved);
@@ -75,7 +75,7 @@ export default function SiteControlPage() {
       {setting && <>
         <div className={"site-status " + (setting.is_online ? "online" : "offline")}><span className="site-status-dot" /><div><small>STATUS WEBSITE</small><strong>{setting.is_online ? "WEBSITE AKTIF" : "WEBSITE DIMATIKAN"}</strong></div></div>
         {!setting.is_online && <div className="site-current-reason"><small>ALASAN SAAT INI</small><p>{setting.reason || "Tidak ada keterangan."}</p></div>}
-        <div className="site-reason-label"><label htmlFor="site-reason-type">Alasan mematikan website</label><select id="site-reason-type" value={reasonType} onChange={e => setReasonType(e.target.value)}><option value="Maintenance">Maintenance</option><option value="Update">Update</option><option value="Perbaikan">Perbaikan</option><option value="Sedang Ada Gangguan">Sedang Ada Gangguan</option></select><textarea rows={3} maxLength={400} value={reasonDetail} onChange={e => setReasonDetail(e.target.value)} placeholder="Tambahkan keterangan (opsional), misalnya: pembaruan sistem dan peningkatan keamanan." /></div>
+        <div className="site-reason-label"><label htmlFor="site-reason-type">Alasan mematikan website</label><select id="site-reason-type" value={reasonType} onChange={e => setReasonType(e.target.value)}><option value="Maintenance">Maintenance</option><option value="Update">Update</option><option value="Perbaikan">Perbaikan</option><option value="Sedang Ada Gangguan">Sedang Ada Gangguan</option><option value="Lainnya">Lainnya</option></select><textarea rows={3} maxLength={400} value={reasonDetail} onChange={e => setReasonDetail(e.target.value)} placeholder="Tambahkan keterangan (opsional), misalnya: pembaruan sistem dan peningkatan keamanan." /></div>
         <div className="site-control-actions">
           <button type="button" disabled={busy || !setting.is_online} onClick={() => void changeStatus(false)} className="site-off-button">{busy ? "Menyimpan..." : "Matikan Website"}</button>
           <button type="button" disabled={busy || setting.is_online} onClick={() => void changeStatus(true)} className="site-on-button">{busy ? "Menyimpan..." : "Nyalakan Website"}</button>

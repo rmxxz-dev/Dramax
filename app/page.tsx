@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 type PromoBanner = { id:string; title:string; subtitle:string; image_url:string|null; href:string; };
 type SiteAnnouncement = { id:string; title:string; body:string; href:string|null; };
 type ContinueItem = { progress_seconds:number; completed:boolean; updated_at:string; episodes:{id:string;episode_number:number;duration_seconds:number|null;drama:{title:string;poster_url:string|null}|null}|null };
+type ReleaseItem = { id:string; title:string; description:string|null; scheduled_for:string; drama:{title:string}|null };
 type HomeSlide = { id:string; eyebrow:string; title:string; subtitle:string; image_url:string|null; href:string; cta:string; };
 
 type Drama = {
@@ -44,6 +45,7 @@ export default function HomePage() {
   const [announcements, setAnnouncements] = useState<SiteAnnouncement[]>([]);
   const [continueItems, setContinueItems] = useState<ContinueItem[]>([]);
   const [preferredGenres, setPreferredGenres] = useState<string[]>([]);
+  const [upcomingReleases, setUpcomingReleases] = useState<ReleaseItem[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
   const [signedIn, setSignedIn] = useState(false);
@@ -77,6 +79,7 @@ export default function HomePage() {
 
     sb.from("promo_banners").select("id,title,subtitle,image_url,href").eq("is_active",true).order("sort_order").then(({data})=>{if(active)setBanners((data||[]) as PromoBanner[]);});
     sb.from("site_announcements").select("id,title,body,href").eq("is_active",true).order("created_at",{ascending:false}).limit(3).then(({data})=>{if(active)setAnnouncements((data||[]) as SiteAnnouncement[]);});
+    sb.from("release_schedule").select("id,title,description,scheduled_for,drama(title)").eq("status","scheduled").gte("scheduled_for",new Date().toISOString()).order("scheduled_for",{ascending:true}).limit(5).then(({data})=>{if(active)setUpcomingReleases((data||[]) as unknown as ReleaseItem[]);});
 
     sb.from("drama")
       .select("id,title,country,genre,poster_url,episodes(count)")
@@ -252,6 +255,11 @@ export default function HomePage() {
       {recommendations.length>0 && <section className="section">
         <div className="section-head"><div><h2><Sparkles size={18} color="#c084fc" style={{display:"inline",verticalAlign:"middle",marginRight:7}}/>Rekomendasi untukmu</h2><div className="section-sub">{preferredGenres.length?"Disesuaikan dari genre drama favoritmu.":"Pilihan drama terbaru dari DRAMAX."}</div></div></div>
         <div className="poster-grid">{recommendations.map(drama=><Poster key={"recommended-"+drama.id} drama={drama}/>)}</div>
+      </section>}
+
+      {upcomingReleases.length>0 && <section className="section release-schedule-section">
+        <div className="section-head"><div><h2><Clapperboard size={18} color="#c084fc" style={{display:"inline",verticalAlign:"middle",marginRight:7}}/>Jadwal Rilis Berikutnya</h2><div className="section-sub">Jangan lewatkan episode dan drama yang segera tayang.</div></div></div>
+        <div className="release-schedule-list">{upcomingReleases.map(item=><article key={item.id}><div className="release-date"><b>{new Date(item.scheduled_for).toLocaleDateString("id-ID",{day:"2-digit"})}</b><small>{new Date(item.scheduled_for).toLocaleDateString("id-ID",{month:"short"})}</small></div><div><b>{item.title}</b><small>{item.drama?.title||"DRAMAX"} · {new Date(item.scheduled_for).toLocaleString("id-ID",{hour:"2-digit",minute:"2-digit"})}</small>{item.description&&<p>{item.description}</p>}</div></article>)}</div>
       </section>}
 
       <section className="section" id="kategori">

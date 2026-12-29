@@ -78,6 +78,30 @@ create policy "reviews own update" on public.drama_reviews
 create policy "reviews manager manage" on public.drama_reviews
   for all to authenticated using (public.is_content_manager())
   with check (public.is_content_manager());
+-- Prevent members from un-hiding their own moderated reviews.
+create or replace function public.guard_dramax_review_moderation()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $
+begin
+  if tg_op = 'INSERT' and not public.is_content_manager() then
+    new.is_visible := true;
+    new.status := 'published';
+  elsif tg_op = 'UPDATE'
+     and (new.is_visible is distinct from old.is_visible or new.status is distinct from old.status)
+     and not public.is_content_manager() then
+    raise exception 'Only DRAMAX moderators can change review visibility.';
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists guard_dramax_review_moderation on public.drama_reviews;
+create trigger guard_dramax_review_moderation
+before insert or update on public.drama_reviews
+for each row execute function public.guard_dramax_review_moderation();
+
 grant select, insert, update, delete on public.drama_reviews to authenticated;
 
 -- Admin/Owner announcements and scheduled releases.

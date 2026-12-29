@@ -390,3 +390,10 @@
 .release-date{flex:0 0 48px;height:48px;border-radius:11px;background:linear-gradient(145deg,#63348c,#29203b);display:grid;place-content:center;text-align:center}
 .release-date b{font-size:17px;line-height:1}.release-date small{font-size:9px;text-transform:uppercase;color:#e1c9f7;margin-top:3px}
 .release-schedule-list article>div:last-child{display:grid;gap:4px}.release-schedule-list article>div:last-child>b{font-size:12px}.release-schedule-list article>div:last-child>small{font-size:10px;color:#aaa2b7}.release-schedule-list p{margin:2px 0 0;color:#9991a5;font-size:10px}
+
+
+/* Welcome auto-redirect after successful fingerprint animation */
+.fingerprint-auto-redirect{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:25px;padding:13px 18px;border:1px solid rgba(125,229,194,.24);border-radius:14px;background:rgba(125,229,194,.07);color:#c9d5d4;font-size:12px;line-height:1.5;text-align:center}
+.fingerprint-auto-redirect strong{color:#7de5c2;font-variant-numeric:tabular-nums}
+.fingerprint-countdown-spinner{color:#7de5c2;animation:fingerprintSpin 1s linear infinite;flex:none}
+@keyframes fingerprintSpin{to{transform:rotate(360deg)}}

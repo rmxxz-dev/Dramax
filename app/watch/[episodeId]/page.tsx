@@ -13,6 +13,8 @@ export default function Watch() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const lastSavedRef = useRef(0);
+  const resumeAtRef = useRef(0);
+  const resumeAppliedRef = useRef(false);
   const viewRecordedRef = useRef(false);
   const [episode, setEpisode] = useState<Episode | null>(null);
   const [drama, setDrama] = useState<Drama | null>(null);
@@ -31,6 +33,8 @@ export default function Watch() {
         const { data: { user } } = await sb.auth.getUser();
         if (cancelled) return;
         setUserId(user?.id || null);
+        resumeAtRef.current = 0;
+        resumeAppliedRef.current = false;
 
         const { data: ep, error: episodeError } = await sb
           .from("episodes")
@@ -38,6 +42,15 @@ export default function Watch() {
           .eq("id", params.episodeId)
           .single();
         if (episodeError || !ep) throw new Error("Episode tidak ditemukan atau belum dipublikasikan.");
+
+        if (user) {
+          const { data: savedProgress } = await sb.from("watch_history")
+            .select("progress_seconds,completed")
+            .eq("user_id", user.id).eq("episode_id", ep.id).maybeSingle();
+          if (savedProgress && !savedProgress.completed) {
+            resumeAtRef.current = Math.max(0, Number(savedProgress.progress_seconds) || 0);
+          }
+        }
 
         if (ep.is_premium) {
           if (!user) throw new Error("Episode Premium. Silakan masuk terlebih dahulu.");
@@ -164,7 +177,15 @@ export default function Watch() {
                 }
               }}
               preload="metadata"
-              onLoadedMetadata={() => setError("")}
+              onLoadedMetadata={(event) => {
+                setError("");
+                const video = event.currentTarget;
+                const saved = resumeAtRef.current;
+                if (!resumeAppliedRef.current && saved > 10 && (!Number.isFinite(video.duration) || saved < video.duration - 10)) {
+                  video.currentTime = saved;
+                  resumeAppliedRef.current = true;
+                }
+              }}
               onError={() => {
                 const code = videoRef.current?.error?.code;
                 const reason = code === 2 ? "Koneksi terputus saat mengambil video." : code === 3 ? "Format atau data video tidak dapat dibaca." : code === 4 ? "File video tidak ditemukan atau formatnya tidak didukung." : "Video gagal dimuat. Periksa sumber video dan koneksi internet.";

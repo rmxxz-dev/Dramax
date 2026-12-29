@@ -86,7 +86,7 @@ export default function AdminPage() {
   return <main className="admin-shell">
     <aside className="admin-sidebar"><Link href="/" className="auth-logo">DRA<span>MAX</span></Link><small>CONTROL CENTER</small>
       {tabs.map(([key,label])=><button key={key} className={tab===key?"selected":""} onClick={()=>{setTab(key);setError("");setNotice("");}}>{label}</button>)}
-      <Link className="admin-side-link" href="/admin/reports">Laporan Konten</Link><Link className="admin-side-link" href="/admin/banners">Banner Promosi</Link>{isOwner&&<Link className="admin-side-link" href="/admin/transactions">Transaksi Owner</Link>}
+      <Link className="admin-side-link" href="/admin/communications">Komunikasi & Jadwal</Link><Link className="admin-side-link" href="/admin/reports">Laporan Konten</Link><Link className="admin-side-link" href="/admin/banners">Banner Promosi</Link>{isOwner&&<Link className="admin-side-link" href="/admin/transactions">Transaksi Owner</Link>}
       <button onClick={logout}>Keluar</button>
     </aside>
     <section className="admin-main"><header><div><span className="eyebrow">DRAMAX ADMINISTRATION</span><h1>{tabs.find(x=>x[0]===tab)?.[1]}</h1><p className="muted">Panel pengelolaan DRAMAX.</p></div><span className="admin-badge">{isOwner?"OWNER":"ADMIN"}</span></header>

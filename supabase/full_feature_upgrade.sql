@@ -235,6 +235,37 @@ $$;
 revoke all on function public.verify_dramax_member_card(text) from public;
 grant execute on function public.verify_dramax_member_card(text) to anon, authenticated;
 
+-- Keep profile photo URLs scoped to the authenticated user's own avatar folder.
+create or replace function public.update_my_profile(
+  p_display_name text,
+  p_avatar_url text default null
+) returns void
+language plpgsql
+security definer
+set search_path = public
+as $
+declare current_avatar text;
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required.';
+  end if;
+  select avatar_url into current_avatar
+  from public.profiles where id = auth.uid();
+  if p_avatar_url is distinct from current_avatar
+     and p_avatar_url is not null
+     and position('/storage/v1/object/public/profile-avatars/' || auth.uid()::text || '/' in p_avatar_url) = 0 then
+    raise exception 'Avatar URL must belong to the authenticated account.';
+  end if;
+  update public.profiles
+  set display_name = left(trim(coalesce(p_display_name, 'Member DRAMAX')), 80),
+      avatar_url = p_avatar_url,
+      updated_at = now()
+  where id = auth.uid();
+end;
+$;
+revoke all on function public.update_my_profile(text,text) from public;
+grant execute on function public.update_my_profile(text,text) to authenticated;
+
 -- Profile photo bucket: private per-user upload namespace, public read for card display.
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
 values ('profile-avatars', 'profile-avatars', true, 5242880,

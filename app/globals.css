@@ -318,3 +318,10 @@
   .fingerprint-back{margin-bottom:clamp(32px,5vh,50px)}
   .fingerprint-scan{margin:clamp(45px,8vh,70px) 0 20px}
 }
+
+
+/* Lower the welcome slide action buttons independently from the dots. */
+.welcome-actions{margin-top:42px}
+@media(max-width:600px){
+  .welcome-actions{margin-top:54px}
+}
